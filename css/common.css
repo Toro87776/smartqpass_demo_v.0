@@ -1,0 +1,26 @@
+/* SmartQPass 全站共用基礎樣式 */
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 視窗寬度超過 440px 時外背景為深灰 (#333) 供桌面 Demo 預覽 */
+@media (min-width: 441px) {
+  body {
+    background-color: #333 !important;
+  }
+}

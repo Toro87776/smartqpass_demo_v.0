@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>輸入驗證碼 — 智序遊 SmartQPass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-light-surface flex flex-col px-page-margin pt-safe-top pb-gutter-xl gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Top Header -->
+    <header class="flex items-center justify-between">
+      <a href="forget_email.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="返回忘記密碼" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-light-surface-container">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">輸入驗證碼</span>
+      <span class="w-10"></span>
+    </header>
+
+    <!-- Main Form Card -->
+    <main class="flex flex-col gap-gutter-xl">
+      <div class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">pin</span>
+            </div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">輸入驗證碼</h1>
+          </div>
+          <p id="otp-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">請輸入寄送至電子信箱的 4 位數驗證碼，完成後即可設定新密碼。</p>
+        </div>
+
+        <form id="otp-form" class="flex flex-col gap-gutter-lg">
+          <!-- 4-Digit OTP Inputs -->
+          <div class="grid grid-cols-4 gap-gutter-sm" role="group" aria-label="4 位數驗證碼">
+            <input id="otp-1" type="text" inputmode="numeric" maxlength="1" value="6" aria-label="驗證碼第 1 碼" class="w-full rounded-lg border border-light-primary bg-light-surface-container-low py-gutter-md font-mono text-mono-lg text-light-on-surface text-center tabular-nums focus:border-light-primary focus:ring-2 focus:ring-primary-container">
+            <input id="otp-2" type="text" inputmode="numeric" maxlength="1" value="7" aria-label="驗證碼第 2 碼" class="w-full rounded-lg border border-outline-variant bg-light-surface-container-low py-gutter-md font-mono text-mono-lg text-light-on-surface text-center tabular-nums focus:border-light-primary focus:ring-2 focus:ring-primary-container">
+            <input id="otp-3" type="text" inputmode="numeric" maxlength="1" value="8" aria-label="驗證碼第 3 碼" class="w-full rounded-lg border border-outline-variant bg-light-surface-container-low py-gutter-md font-mono text-mono-lg text-light-on-surface text-center tabular-nums focus:border-light-primary focus:ring-2 focus:ring-primary-container">
+            <input id="otp-4" type="text" inputmode="numeric" maxlength="1" value="9" aria-label="驗證碼第 4 碼" class="w-full rounded-lg border border-outline-variant bg-light-surface-container-low py-gutter-md font-mono text-mono-lg text-light-on-surface text-center tabular-nums focus:border-light-primary focus:ring-2 focus:ring-primary-container">
+          </div>
+
+          <p id="otp-error" hidden class="font-body text-body-sm text-light-error text-center">請輸入完整的 4 位數驗證碼</p>
+
+          <!-- Resend Prompt -->
+          <div class="flex items-center justify-center gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">沒收到驗證碼嗎？</span>
+            <button id="resend-btn" type="button" data-design-text-token="label-sm" class="font-label text-label-sm text-light-error hover:underline">重新傳送</button>
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center rounded-full bg-btn-primary text-light-on-primary px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:bg-light-secondary">
+            <span data-design-text-token="label-lg">送出</span>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { getResetEmail, sendPasswordReset } from './js/store.js';
+    import { applyResponsiveShellStyles } from './js/ui-shell.js';
+
+    applyResponsiveShellStyles();
+
+    const targetEmail = getResetEmail();
+    if (targetEmail) {
+      document.getElementById('otp-desc').textContent = `請輸入寄送至 ${targetEmail} 的 4 位數驗證碼，完成後即可設定新密碼。`;
+    }
+
+    const inputs = ['otp-1', 'otp-2', 'otp-3', 'otp-4'].map((id) => document.getElementById(id));
+    inputs.forEach((el, idx) => {
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/[^0-9]/g, '').slice(0, 1);
+        if (el.value && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+        }
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !el.value && idx > 0) {
+          inputs[idx - 1].focus();
+        }
+      });
+    });
+
+    const resendBtn = document.getElementById('resend-btn');
+    resendBtn.addEventListener('click', async () => {
+      await sendPasswordReset(targetEmail);
+      resendBtn.textContent = '已重新傳送';
+      setTimeout(() => {
+        resendBtn.textContent = '重新傳送';
+      }, 2000);
+    });
+
+    document.getElementById('otp-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = inputs.map((el) => el.value).join('');
+      const err = document.getElementById('otp-error');
+      if (code.length !== 4) {
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      window.location.href = 'forget_newpassword.html';
+    });
+  </script>
+
+</body></html>

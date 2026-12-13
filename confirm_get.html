@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>取號確認與領號成功 — 智序遊 SmartQPass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-gradient-to-b from-light-primary to-light-tertiary flex flex-col justify-between px-page-margin pt-safe-top pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between">
+      <span class="w-10"></span>
+      <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">現場取號</span>
+      <a href="index.html" id="btn-close-confirm" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="關閉視窗" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-outline-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+      </a>
+    </header>
+
+    <!-- Centered Confirmation / Success Modal Card -->
+    <main class="flex flex-col gap-gutter-lg my-auto">
+      <!-- State 1: Confirm Queue -->
+      <section id="confirm-card" class="rounded-xl bg-light-surface-container-lowest p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-lg">
+        <span id="confirm-booth-badge" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-secondary text-light-on-secondary px-gutter-lg py-gutter-xs font-label text-label-sm">
+          N814 任天堂 Nintendo
+        </span>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">您確認取號嗎？</h1>
+          <p id="confirm-mode-hint" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">取號後系統將即時同步叫號進度</p>
+        </div>
+
+        <div class="w-full rounded-lg bg-light-surface-container-low border border-outline-variant p-gutter-lg grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col items-center gap-gutter-xs border-r border-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">目前叫號</span>
+            <span id="confirm-current-num" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface tabular-nums">0048</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">預計領取</span>
+            <span id="confirm-next-num" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-primary tabular-nums">0055</span>
+          </div>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-gutter-md">
+          <button id="btn-cancel-queue" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center rounded-full bg-light-surface-container-high text-light-on-surface px-gutter-lg py-gutter-md font-label text-label-lg">
+            <span data-design-text-token="label-lg">取消</span>
+          </button>
+          <button id="btn-confirm-queue" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center rounded-full bg-btn-primary text-light-on-primary px-gutter-lg py-gutter-md font-label text-label-lg">
+            <span data-design-text-token="label-lg">確認取號</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- State 2: Issued Ticket Success (Toggleable) -->
+      <section id="success-card" hidden class="rounded-xl bg-light-surface-container-lowest p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-lg">
+        <div class="w-14 h-14 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">check_circle</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span id="success-booth-badge" class="inline-flex self-center items-center rounded-full bg-light-secondary text-light-on-secondary px-gutter-md py-gutter-xs font-label text-label-sm">N814 任天堂 Nintendo</span>
+          <h2 id="success-number-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">恭喜拿到 0055 號</h2>
+          <p id="success-wait-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">前方還有 07 組等待，請留意叫號進度</p>
+        </div>
+
+        <div class="w-full flex flex-col gap-gutter-sm">
+          <a href="all_my_tickets.html" class="w-full inline-flex items-center justify-center rounded-full bg-btn-primary text-light-on-primary px-gutter-xl py-gutter-md font-label text-label-lg">
+            <span data-design-text-token="label-lg">前往我的整理券</span>
+          </a>
+          <a href="index.html" class="w-full inline-flex items-center justify-center rounded-full bg-light-surface-container-high text-light-on-surface px-gutter-xl py-gutter-md font-label text-label-lg">
+            <span data-design-text-token="label-lg">返回首頁繼續逛展</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="text-center">
+      <p id="confirm-footer-note" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-tertiary">請確認攤商資訊無誤後點擊「確認取號」</p>
+    </footer>
+  </div>
+
+  <script type="module">
+    import {
+      BOOTHS_DATA,
+      getBoothById,
+      getPendingScan,
+      clearPendingScan,
+      createTicket,
+      pad4
+    } from './js/store.js';
+    import { applyResponsiveShellStyles } from './js/ui-shell.js';
+
+    applyResponsiveShellStyles();
+
+    const params = new URLSearchParams(window.location.search);
+    const pending = getPendingScan();
+    const boothId = params.get('booth') || pending?.boothId || 'N814';
+    const mode = params.get('mode') || pending?.mode || 'demo';
+    const booth = getBoothById(boothId) || BOOTHS_DATA[0];
+
+    document.getElementById('confirm-booth-badge').textContent = `${booth.id} ${booth.name}`;
+    document.getElementById('confirm-current-num').textContent = pad4(booth.currentNumber);
+    document.getElementById('confirm-next-num').textContent = pad4(booth.nextNumber);
+
+    if (mode === 'demo') {
+      document.getElementById('confirm-mode-hint').textContent = '【示範模式】取號結果將暫存於本機，非正式雲端排隊';
+    }
+
+    function cancelAndReturnHome() {
+      clearPendingScan();
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('btn-cancel-queue').addEventListener('click', cancelAndReturnHome);
+    document.getElementById('btn-close-confirm').addEventListener('click', (e) => {
+      e.preventDefault();
+      cancelAndReturnHome();
+    });
+
+    document.getElementById('btn-confirm-queue').addEventListener('click', () => {
+      const ticket = createTicket(booth.id, mode);
+      clearPendingScan();
+
+      const waitCount = Math.max(0, ticket.myNumber - ticket.currentNumber);
+      document.getElementById('success-booth-badge').textContent = `${ticket.boothId} ${ticket.boothName}`;
+      document.getElementById('success-number-title').textContent = `恭喜拿到 ${pad4(ticket.myNumber)} 號`;
+      document.getElementById('success-wait-desc').textContent = ticket.isDemo
+        ? `前方還有 ${String(waitCount).padStart(2, '0')} 組等待（示範模式建立）`
+        : `前方還有 ${String(waitCount).padStart(2, '0')} 組等待，請留意叫號進度`;
+
+      document.getElementById('confirm-card').hidden = true;
+      document.getElementById('success-card').hidden = false;
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的帳戶 — 智序遊 SmartQPass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-light-surface flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Header -->
+    <header class="bg-light-surface-container-lowest border-b border-outline-variant px-page-margin pt-safe-top pb-gutter-lg flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTAiIGhlaWdodD0iNzIiIHZpZXdCb3g9IjAgMCA5MCA3MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CjxwYXRoIGQ9Ik03LjY0MjczIDI3LjA4ODJDMy41NDM5NiAyOS41MTkyIDIuMTIyOTggMzMuNzc0MyA0LjIzMjM4IDM3LjMwMDNMMTguNjk2OCA2MS40NzkzQzIwLjgwNjIgNjUuMDA1NCAyNS4yNDA2IDY1Ljc4NzYgMjguNzUzOCA2My43MDM5TDI5LjMzOTQgNjMuMzU2Nkw0NS43MzQ0IDUzLjYzMjdMNjcuOTg0OSA0MC40MzZDNzIuMDgzNyAzOC4wMDUgNzMuNTA0NiAzMy43NSA3MS4zOTUyIDMwLjIyMzlMNTYuOTMwOCA2LjA0NDk2QzU0LjgyMTQgMi41MTg4NyA1MC4zODcgMS43MzY2NCA0Ni4yODgzIDQuMTY3NjFMNy42NDI3MyAyNy4wODgyWiIgZmlsbD0iIzAzMzc2QiIvPgo8cGF0aCBkPSJNOC4zNjU1OCAyNS4yODg3QzMuNDg1NjYgMjcuMzQ4NCAxLjI3NjYgMzEuODE4MiAzLjA2Mzg0IDM2LjAxNjNMMTUuMzE5MiA2NC44MDM0QzE3LjEwNjUgNjkuMDAxNSAyMS44Njg3IDcwLjUyODkgMjYuMDUxNSA2OC43NjM0TDI2Ljc0ODcgNjguNDY5Mkw0Ni4yNjgzIDYwLjIzMDNMNzIuNzU5NCA0OS4wNDkxQzc3LjYzOTMgNDYuOTg5NCA3OS44NDgzIDQyLjUxOTUgNzguMDYxMSAzOC4zMjE0TDY1LjgwNTcgOS41MzQzNkM2NC4wMTg1IDUuMzM2MjYgNTkuMjU2MiAzLjgwODgzIDU0LjM3NjMgNS44Njg1NEw4LjM2NTU4IDI1LjI4ODdaIiBmaWxsPSIjMEE0MTc3Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI3N0cm9rZTBfNTIyXzMwMSIgZmlsbD0id2hpdGUiLz4KPG1hc2sgaWQ9InN0cm9rZTFfNTIyXzMwMSIgZmlsbD0id2hpdGUiPgo8dXNlIHhsaW5rOmhyZWY9IiNzdHJva2UwXzUyMl8zMDEiLz4KPC9tYXNrPgo8cGF0aCBkPSJNMTQuNTMzMiAyNy41OTQzTDE2LjgyOCAyNy4xMDg2QzE2LjIxMjcgMjQuMjI2NiAxOC4wMjU5IDIxLjI2MTQgMjIuMjc4MyAyMC4zNjE0TDIxLjc4ODYgMTguMDY3NUwyMS4yOTg5IDE1Ljc3MzVDMTUuMTgyNSAxNy4wNjggMTAuOTQ5NCAyMi4wNDE5IDEyLjIzODQgMjguMDhMMTQuNTMzMiAyNy41OTQzWk0yMS43ODg2IDE4LjA2NzVMMjIuMjc4MyAyMC4zNjE0TDcxLjE2MDEgMTAuMDE1OUw3MC42NzA0IDcuNzIxOTRMNzAuMTgwNyA1LjQyOEwyMS4yOTg5IDE1Ljc3MzVMMjEuNzg4NiAxOC4wNjc1Wk03MC42NzA0IDcuNzIxOTRMNzEuMTYwMSAxMC4wMTU5Qzc1LjQxMjUgOS4xMTU4OCA3OC4yODAxIDExLjA5MDQgNzguODk1NCAxMy45NzI1TDgxLjE5MDIgMTMuNDg2OEw4My40ODUgMTMuMDAxMUM4Mi4xOTYgNi45NjMwMyA3Ni4yOTcxIDQuMTMzNDkgNzAuMTgwNyA1LjQyOEw3MC42NzA0IDcuNzIxOTRaTTgxLjE5MDIgMTMuNDg2OEw3OC44OTU0IDEzLjk3MjVMODUuNDI0MSA0NC41NTU4TDg3LjcxODkgNDQuMDcwMUw5MC4wMTM3IDQzLjU4NDRMODMuNDg1IDEzLjAwMTFMODEuMTkwMiAxMy40ODY4Wk04Ny43MTg5IDQ0LjA3MDFMODUuNDI0MSA0NC41NTU4Qzg2LjAzOTMgNDcuNDM3OSA4NC4yMjYyIDUwLjQwMyA3OS45NzM4IDUxLjMwM0w4MC40NjM1IDUzLjU5N0w4MC45NTMyIDU1Ljg5MDlDODcuMDY5NiA1NC41OTY0IDkxLjMwMjcgNDkuNjIyNSA5MC4wMTM3IDQzLjU4NDRMODcuNzE4OSA0NC4wNzAxWk04MC40NjM1IDUzLjU5N0w3OS45NzM4IDUxLjMwM0w1MS44Mjk3IDU3LjI1OTVMNTIuMzE5NCA1OS41NTM1TDUyLjgwOTEgNjEuODQ3NEw4MC45NTMyIDU1Ljg5MDlMODAuNDYzNSA1My41OTdaTTMxLjU4MTcgNjMuOTQyNUwzMS4wOTIgNjEuNjQ4NUwzMC4zNTE0IDYxLjgwNTNMMzAuODQxIDY0LjA5OTJMMzEuMzMwNyA2Ni4zOTMyTDMyLjA3MTQgNjYuMjM2NEwzMS41ODE3IDYzLjk0MjVaTTMwLjg0MSA2NC4wOTkyTDMwLjM1MTQgNjEuODA1M0MyNi45NzczIDYyLjUxOTQgMjMuOTk4IDYwLjY5NjIgMjMuMzU2NyA1Ny42OTJMMjEuMDYxOSA1OC4xNzc3TDE4Ljc2NzEgNTguNjYzM0MyMC4wMyA2NC41NzkyIDI1LjgxNzIgNjcuNTYwMSAzMS4zMzA3IDY2LjM5MzJMMzAuODQxIDY0LjA5OTJaTTIxLjA2MTkgNTguMTc3N0wyMy4zNTY3IDU3LjY5MkwxNi44MjggMjcuMTA4NkwxNC41MzMyIDI3LjU5NDNMMTIuMjM4NCAyOC4wOEwxOC43NjcxIDU4LjY2MzNMMjEuMDYxOSA1OC4xNzc3Wk0zMS41ODE3IDYzLjk0MjVMMzIuMDcxNCA2Ni4yMzY0TDUyLjgwOTEgNjEuODQ3NEw1Mi4zMTk0IDU5LjU1MzVMNTEuODI5NyA1Ny4yNTk1TDMxLjA5MiA2MS42NDg1TDMxLjU4MTcgNjMuOTQyNVoiIGZpbGw9IiMxMjM0OUEiIG1hc2s9InVybCgjc3Ryb2tlMV81MjJfMzAxKSIvPgo8cGF0aCBkPSJNMzYuNTcwMyA0NC4yNTRDMzkuMTA5NCA0My43NDA2IDQwLjc0OTcgNDEuMjc0OSA0MC4yMzQxIDM4Ljc0NjdDMzkuNzE4NCAzNi4yMTg1IDM3LjI0MjEgMzQuNTg1MyAzNC43MDMgMzUuMDk4N0MzMi4xNjM5IDM1LjYxMjEgMzAuNTIzNiAzOC4wNzc4IDMxLjAzOTIgNDAuNjA2QzMxLjU1NDkgNDMuMTM0MiAzNC4wMzEyIDQ0Ljc2NzUgMzYuNTcwMyA0NC4yNTRaIiBmaWxsPSIjMDMzNzZCIi8+CjxwYXRoIGQ9Ik01My4wNDU3IDQwLjkyMjVDNTUuNTg0NyA0MC40MDkxIDU3LjIyNTEgMzcuOTQzNCA1Ni43MDk0IDM1LjQxNTJDNTYuMTkzOCAzMi44ODcgNTMuNzE3NCAzMS4yNTM3IDUxLjE3ODQgMzEuNzY3MUM0OC42MzkzIDMyLjI4MDYgNDYuOTk4OSAzNC43NDYzIDQ3LjUxNDYgMzcuMjc0NUM0OC4wMzAyIDM5LjgwMjYgNTAuNTA2NiA0MS40MzU5IDUzLjA0NTcgNDAuOTIyNVoiIGZpbGw9IiMwMzM3NkIiLz4KPHBhdGggZD0iTTY5LjUyMDkgMzcuNTkwN0M3Mi4wNiAzNy4wNzczIDczLjcwMDMgMzQuNjExNiA3My4xODQ3IDMyLjA4MzRDNzIuNjY5MSAyOS41NTUyIDcwLjE5MjcgMjcuOTIxOSA2Ny42NTM2IDI4LjQzNTNDNjUuMTE0NSAyOC45NDg4IDYzLjQ3NDIgMzEuNDE0NSA2My45ODk5IDMzLjk0MjdDNjQuNTA1NSAzNi40NzA5IDY2Ljk4MTggMzguMTA0MSA2OS41MjA5IDM3LjU5MDdaIiBmaWxsPSIjMDMzNzZCIi8+CjxkZWZzPgo8cGF0aCBpZD0ic3Ryb2tlMF81MjJfMzAxIiBkPSJNMjEuNzg4NiAxOC4wNjc1QzE2LjYwNDIgMTkuMTY0NyAxMy41ODExIDIzLjEzNDMgMTQuNTMzMiAyNy41OTQzTDIxLjA2MTkgNTguMTc3N0MyMi4wMTQgNjIuNjM3NyAyNi4zOTcyIDY1LjAzOTcgMzAuODQxIDY0LjA5OTJMMzEuNTgxNyA2My45NDI1TDUyLjMxOTQgNTkuNTUzNUw4MC40NjM1IDUzLjU5N0M4NS42NDc5IDUyLjQ5OTcgODguNjcxIDQ4LjUzMDIgODcuNzE4OSA0NC4wNzAxTDgxLjE5MDIgMTMuNDg2OEM4MC4yMzgxIDkuMDI2NyA3NS44NTQ4IDYuNjI0NjkgNzAuNjcwNCA3LjcyMTk0TDIxLjc4ODYgMTguMDY3NVoiLz4KPC9kZWZzPgo8L3N2Zz4K" alt="SmartQPass" class="w-8 h-8 object-contain">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">我的帳戶</h1>
+      </div>
+      <a href="forget_email.html" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary hover:underline">重設密碼</a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
+      <!-- Profile Identity Block -->
+      <section class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div id="acct-avatar" class="w-14 h-14 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-headline-md">
+            <span>王</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="acct-name" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">王小明</h2>
+            <p id="acct-serial" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">會員 序號 028641</p>
+          </div>
+        </div>
+        <span id="acct-status-pill" class="rounded-full bg-success-container text-on-success-container px-gutter-sm py-1 font-label text-[12px]">已登入</span>
+      </section>
+
+      <!-- Membership Summary Card -->
+      <section class="rounded-xl bg-light-secondary text-light-on-secondary p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-md" class="font-title text-title-md">智序會員</span>
+          <span id="acct-tier-badge" class="rounded-full bg-light-tertiary text-light-on-tertiary px-gutter-md py-gutter-xs font-label text-label-sm">一般會員</span>
+        </div>
+        <p id="acct-summary" data-design-text-token="body-md" class="font-body text-body-md text-light-on-secondary">已整理 0 張票券・收藏 0 個攤位</p>
+      </section>
+
+      <!-- Section: 我的票券 -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant px-gutter-xs">我的票券</h3>
+        <div class="rounded-xl bg-light-surface-container-lowest border border-outline-variant divide-y divide-outline-variant overflow-hidden">
+          <a href="all_my_tickets.html" class="flex items-center justify-between p-gutter-lg hover:bg-light-surface-container-low">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">confirmation_number</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">票券與取票碼</span>
+            </div>
+            <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="my_favorite.html" class="flex items-center justify-between p-gutter-lg hover:bg-light-surface-container-low">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-favorite" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">已收藏攤位</span>
+            </div>
+            <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Section: 帳戶與協助 -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant px-gutter-xs">帳戶與協助</h3>
+        <div class="rounded-xl bg-light-surface-container-lowest border border-outline-variant divide-y divide-outline-variant overflow-hidden">
+          <a href="forget_email.html" class="flex items-center justify-between p-gutter-lg hover:bg-light-surface-container-low">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">lock_reset</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">變更登入密碼</span>
+            </div>
+            <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <button id="btn-logout" type="button" class="w-full flex items-center justify-between p-gutter-lg hover:bg-light-surface-container-low text-left">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-error" aria-hidden="true">logout</span>
+              <span id="logout-label" data-design-text-token="title-md" class="font-title text-title-md text-light-error">登出帳戶</span>
+            </div>
+            <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent 4-Tab Bottom Navigation -->
+    <nav id="app-tabbar" aria-label="主導覽列" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] h-[76px] bg-light-surface-container-lowest text-light-on-surface border border-outline-variant/60 rounded-full shadow-[0_8px_24px_-4px_rgba(0,42,96,0.12)] z-40 grid grid-cols-4 items-center px-3 gap-1">
+      <a href="index.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">首頁</span>
+      </a>
+      <a href="scanner.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">qr_code_scanner</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">掃碼</span>
+      </a>
+      <a href="all_my_tickets.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">confirmation_number</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">整理券</span>
+      </a>
+      <a href="my_account.html" aria-current="page" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full bg-nav-active-bg text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">帳戶</span>
+      </a>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { isFirebaseConfigured, getFirebaseServices } from './js/firebase-config.js';
+    import { getUser, logoutUser, getTickets, getFavorites } from './js/store.js';
+    import { applyResponsiveShellStyles, renderTabbar } from './js/ui-shell.js';
+
+    applyResponsiveShellStyles();
+    renderTabbar('account');
+
+    const user = getUser();
+    const tickets = getTickets();
+    const favs = getFavorites();
+
+    document.getElementById('acct-summary').textContent = `已整理 ${tickets.length} 張票券・收藏 ${favs.length} 個攤位`;
+
+    if (user) {
+      document.getElementById('acct-avatar').textContent = (user.displayName || '會').slice(0, 1);
+      document.getElementById('acct-name').textContent = user.displayName || '王小明';
+      document.getElementById('acct-serial').textContent = `會員 序號 ${user.memberSerial || '028641'}`;
+      document.getElementById('acct-status-pill').textContent = user.isDemo ? '示範登入' : '已登入';
+    } else {
+      document.getElementById('acct-avatar').textContent = '訪';
+      document.getElementById('acct-name').textContent = '尚未登入（訪客模式）';
+      document.getElementById('acct-serial').textContent = '請登入以同步個人整理券';
+      document.getElementById('acct-status-pill').className = 'rounded-full bg-light-surface-container-high text-light-on-surface-variant px-gutter-sm py-1 font-label text-[12px]';
+      document.getElementById('acct-status-pill').textContent = '未登入';
+      document.getElementById('logout-label').textContent = '前往登入';
+    }
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      if (isFirebaseConfigured()) {
+        try {
+          const sdk = await getFirebaseServices();
+          if (sdk) await sdk.authMod.signOut(sdk.auth);
+        } catch {}
+      }
+      logoutUser();
+      window.location.href = 'logging.html';
+    });
+  </script>
+
+
+</body></html>

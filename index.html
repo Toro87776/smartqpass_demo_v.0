@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首頁・展覽與攤商 — 智序遊 SmartQPass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <script>globalThis.tailwind.config.theme.extend.fontSize['body-md'] = ['14px', { lineHeight: '20px', fontWeight: '400' }];</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <style>a.flex.items-center > .material-symbols-outlined.text-body-md { display: flex; align-items: center; justify-content: center; height: 20px; } a.flex.items-center > span:not(.material-symbols-outlined) { display: flex; align-items: center; height: 20px; line-height: 1; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-light-surface flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Header -->
+    <header class="bg-light-surface-container-lowest border-b border-outline-variant px-page-margin pt-safe-top pb-gutter-lg flex items-center justify-between gap-gutter-sm sticky top-0 z-30">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTAiIGhlaWdodD0iNzIiIHZpZXdCb3g9IjAgMCA5MCA3MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CjxwYXRoIGQ9Ik03LjY0MjczIDI3LjA4ODJDMy41NDM5NiAyOS41MTkyIDIuMTIyOTggMzMuNzc0MyA0LjIzMjM4IDM3LjMwMDNMMTguNjk2OCA2MS40NzkzQzIwLjgwNjIgNjUuMDA1NCAyNS4yNDA2IDY1Ljc4NzYgMjguNzUzOCA2My43MDM5TDI5LjMzOTQgNjMuMzU2Nkw0NS43MzQ0IDUzLjYzMjdMNjcuOTg0OSA0MC40MzZDNzIuMDgzNyAzOC4wMDUgNzMuNTA0NiAzMy43NSA3MS4zOTUyIDMwLjIyMzlMNTYuOTMwOCA2LjA0NDk2QzU0LjgyMTQgMi41MTg4NyA1MC4zODcgMS43MzY2NCA0Ni4yODgzIDQuMTY3NjFMNy42NDI3MyAyNy4wODgyWiIgZmlsbD0iIzAzMzc2QiIvPgo8cGF0aCBkPSJNOC4zNjU1OCAyNS4yODg3QzMuNDg1NjYgMjcuMzQ4NCAxLjI3NjYgMzEuODE4MiAzLjA2Mzg0IDM2LjAxNjNMMTUuMzE5MiA2NC44MDM0QzE3LjEwNjUgNjkuMDAxNSAyMS44Njg3IDcwLjUyODkgMjYuMDUxNSA2OC43NjM0TDI2Ljc0ODcgNjguNDY5Mkw0Ni4yNjgzIDYwLjIzMDNMNzIuNzU5NCA0OS4wNDkxQzc3LjYzOTMgNDYuOTg5NCA3OS44NDgzIDQyLjUxOTUgNzguMDYxMSAzOC4zMjE0TDY1LjgwNTcgOS41MzQzNkM2NC4wMTg1IDUuMzM2MjYgNTkuMjU2MiAzLjgwODgzIDU0LjM3NjMgNS44Njg1NEw4LjM2NTU4IDI1LjI4ODdaIiBmaWxsPSIjMEE0MTc3Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI3N0cm9rZTBfNTIyXzMwMSIgZmlsbD0id2hpdGUiLz4KPG1hc2sgaWQ9InN0cm9rZTFfNTIyXzMwMSIgZmlsbD0id2hpdGUiPgo8dXNlIHhsaW5rOmhyZWY9IiNzdHJva2UwXzUyMl8zMDEiLz4KPC9tYXNrPgo8cGF0aCBkPSJNMTQuNTMzMiAyNy41OTQzTDE2LjgyOCAyNy4xMDg2QzE2LjIxMjcgMjQuMjI2NiAxOC4wMjU5IDIxLjI2MTQgMjIuMjc4MyAyMC4zNjE0TDIxLjc4ODYgMTguMDY3NUwyMS4yOTg5IDE1Ljc3MzVDMTUuMTgyNSAxNy4wNjggMTAuOTQ5NCAyMi4wNDE5IDEyLjIzODQgMjguMDhMMTQuNTMzMiAyNy41OTQzWk0yMS43ODg2IDE4LjA2NzVMMjIuMjc4MyAyMC4zNjE0TDcxLjE2MDEgMTAuMDE1OUw3MC42NzA0IDcuNzIxOTRMNzAuMTgwNyA1LjQyOEwyMS4yOTg5IDE1Ljc3MzVMMjEuNzg4NiAxOC4wNjc1Wk03MC42NzA0IDcuNzIxOTRMNzEuMTYwMSAxMC4wMTU5Qzc1LjQxMjUgOS4xMTU4OCA3OC4yODAxIDExLjA5MDQgNzguODk1NCAxMy45NzI1TDgxLjE5MDIgMTMuNDg2OEw4My40ODUgMTMuMDAxMUM4Mi4xOTYgNi45NjMwMyA3Ni4yOTcxIDQuMTMzNDkgNzAuMTgwNyA1LjQyOEw3MC42NzA0IDcuNzIxOTRaTTgxLjE5MDIgMTMuNDg2OEw3OC44OTU0IDEzLjk3MjVMODUuNDI0MSA0NC41NTU4TDg3LjcxODkgNDQuMDcwMUw5MC4wMTM3IDQzLjU4NDRMODMuNDg1IDEzLjAwMTFMODEuMTkwMiAxMy40ODY4Wk04Ny43MTg5IDQ0LjA3MDFMODUuNDI0MSA0NC41NTU4Qzg2LjAzOTMgNDcuNDM3OSA4NC4yMjYyIDUwLjQwMyA3OS45NzM4IDUxLjMwM0w4MC40NjM1IDUzLjU5N0w4MC45NTMyIDU1Ljg5MDlDODcuMDY5NiA1NC41OTY0IDkxLjMwMjcgNDkuNjIyNSA5MC4wMTM3IDQzLjU4NDRMODcuNzE4OSA0NC4wNzAxWk04MC40NjM1IDUzLjU5N0w3OS45NzM4IDUxLjMwM0w1MS44Mjk3IDU3LjI1OTVMNTIuMzE5NCA1OS41NTM1TDUyLjgwOTEgNjEuODQ3NEw4MC45NTMyIDU1Ljg5MDlMODAuNDYzNSA1My41OTdaTTMxLjU4MTcgNjMuOTQyNUwzMS4wOTIgNjEuNjQ4NUwzMC4zNTE0IDYxLjgwNTNMMzAuODQxIDY0LjA5OTJMMzEuMzMwNyA2Ni4zOTMyTDMyLjA3MTQgNjYuMjM2NEwzMS41ODE3IDYzLjk0MjVaTTMwLjg0MSA2NC4wOTkyTDMwLjM1MTQgNjEuODA1M0MyNi45NzczIDYyLjUxOTQgMjMuOTk4IDYwLjY5NjIgMjMuMzU2NyA1Ny42OTJMMjEuMDYxOSA1OC4xNzc3TDE4Ljc2NzEgNTguNjYzM0MyMC4wMyA2NC41NzkyIDI1LjgxNzIgNjcuNTYwMSAzMS4zMzA3IDY2LjM5MzJMMzAuODQxIDY0LjA5OTJaTTIxLjA2MTkgNTguMTc3N0wyMy4zNTY3IDU3LjY5MkwxNi44MjggMjcuMTA4NkwxNC41MzMyIDI3LjU5NDNMMTIuMjM4NCAyOC4wOEwxOC43NjcxIDU4LjY2MzNMMjEuMDYxOSA1OC4xNzc3Wk0zMS41ODE3IDYzLjk0MjVMMzIuMDcxNCA2Ni4yMzY0TDUyLjgwOTEgNjEuODQ3NEw1Mi4zMTk0IDU5LjU1MzVMNTEuODI5NyA1Ny4yNTk1TDMxLjA5MiA2MS42NDg1TDMxLjU4MTcgNjMuOTQyNVoiIGZpbGw9IiMxMjM0OUEiIG1hc2s9InVybCgjc3Ryb2tlMV81MjJfMzAxKSIvPgo8cGF0aCBkPSJNMzYuNTcwMyA0NC4yNTRDMzkuMTA5NCA0My43NDA2IDQwLjc0OTcgNDEuMjc0OSA0MC4yMzQxIDM4Ljc0NjdDMzkuNzE4NCAzNi4yMTg1IDM3LjI0MjEgMzQuNTg1MyAzNC43MDMgMzUuMDk4N0MzMi4xNjM5IDM1LjYxMjEgMzAuNTIzNiAzOC4wNzc4IDMxLjAzOTIgNDAuNjA2QzMxLjU1NDkgNDMuMTM0MiAzNC4wMzEyIDQ0Ljc2NzUgMzYuNTcwMyA0NC4yNTRaIiBmaWxsPSIjMDMzNzZCIi8+CjxwYXRoIGQ9Ik01My4wNDU3IDQwLjkyMjVDNTUuNTg0NyA0MC40MDkxIDU3LjIyNTEgMzcuOTQzNCA1Ni43MDk0IDM1LjQxNTJDNTYuMTkzOCAzMi44ODcgNTMuNzE3NCAzMS4yNTM3IDUxLjE3ODQgMzEuNzY3MUM0OC42MzkzIDMyLjI4MDYgNDYuOTk4OSAzNC43NDYzIDQ3LjUxNDYgMzcuMjc0NUM0OC4wMzAyIDM5LjgwMjYgNTAuNTA2NiA0MS40MzU5IDUzLjA0NTcgNDAuOTIyNVoiIGZpbGw9IiMwMzM3NkIiLz4KPHBhdGggZD0iTTY5LjUyMDkgMzcuNTkwN0M3Mi4wNiAzNy4wNzczIDczLjcwMDMgMzQuNjExNiA3My4xODQ3IDMyLjA4MzRDNzIuNjY5MSAyOS41NTUyIDcwLjE5MjcgMjcuOTIxOSA2Ny42NTM2IDI4LjQzNTNDNjUuMTE0NSAyOC45NDg4IDYzLjQ3NDIgMzEuNDE0NSA2My45ODk5IDMzLjk0MjdDNjQuNTA1NSAzNi40NzA5IDY2Ljk4MTggMzguMTA0MSA2OS41MjA5IDM3LjU5MDdaIiBmaWxsPSIjMDMzNzZCIi8+CjxkZWZzPgo8cGF0aCBpZD0ic3Ryb2tlMF81MjJfMzAxIiBkPSJNMjEuNzg4NiAxOC4wNjc1QzE2LjYwNDIgMTkuMTY0NyAxMy41ODExIDIzLjEzNDMgMTQuNTMzMiAyNy41OTQzTDIxLjA2MTkgNTguMTc3N0MyMi4wMTQgNjIuNjM3NyAyNi4zOTcyIDY1LjAzOTcgMzAuODQxIDY0LjA5OTJMMzEuNTgxNyA2My45NDI1TDUyLjMxOTQgNTkuNTUzNUw4MC40NjM1IDUzLjU5N0M4NS42NDc5IDUyLjQ5OTcgODguNjcxIDQ4LjUzMDIgODcuNzE4OSA0NC4wNzAxTDgxLjE5MDIgMTMuNDg2OEM4MC4yMzgxIDkuMDI2NyA3NS44NTQ4IDYuNjI0NjkgNzAuNjcwNCA3LjcyMTk0TDIxLjc4ODYgMTguMDY3NVoiLz4KPC9kZWZzPgo8L3N2Zz4K" alt="SmartQPass" class="w-8 h-8 object-contain">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant"><span style="color: rgb(2, 132, 199); font-family: Inter, &#34;Noto Sans TC&#34;, sans-serif; font-size: 15px; background-color: rgba(255, 255, 255, 0.85);">南港展覽館1館</span></span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs font-title text-title-md text-light-on-surface">
+            <span data-design-text-token="title-md">2027 台北國際電玩展</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </div>
+      <a href="all_my_tickets.html" class="inline-flex items-center gap-gutter-xs rounded-full bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs font-label text-label-sm">
+        <span class="inline-block w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+        <span id="header-ticket-count" data-design-text-token="label-sm">3 張進行中</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
+      <div id="demo-mode-banner"></div>
+      <!-- Search Bar -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+        <span class="sr-only">搜尋攤商或問 AI 助理</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined absolute left-4 text-light-on-surface-variant text-title-lg">search</span>
+          <input id="home-search-input" type="search" placeholder="搜尋攤商編號、品牌或體驗主題..." class="w-full rounded-full border border-outline-variant bg-light-surface-container-lowest pl-11 pr-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-primary-container">
+        </div>
+      </label>
+
+      <!-- AI Booth Assistant Banner -->
+      <a href="ai_choose.html" aria-label="AI 尋攤助理" class="rounded-xl bg-gradient-to-r from-light-primary to-light-tertiary text-light-on-primary p-gutter-lg flex items-center justify-between gap-gutter-md hover:opacity-95 active:scale-[0.99] transition">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIwLjAwMTIgMTIuNzMzNUMyMC42NzE4IDExLjAzMzIgMjMuMDc4MSAxMS4wMzMyIDIzLjc0ODcgMTIuNzMzNUwyNS42NDY0IDE3LjU0NDlDMjYuODc0OCAyMC42NTk2IDI5LjM0MDIgMjMuMTI1MSAzMi40NTUgMjQuMzUzNUwzNy4yNjY0IDI2LjI1MTJDMzguOTY2NyAyNi45MjE4IDM4Ljk2NjcgMjkuMzI4IDM3LjI2NjQgMjkuOTk4N0wzMi40NTUgMzEuODk2NEMyOS4zNDAyIDMzLjEyNDcgMjYuODc0OCAzNS41OTAxIDI1LjY0NjQgMzguNzA0OUwyMy43NDg3IDQzLjUxNjRDMjMuMDc4MSA0NS4yMTY2IDIwLjY3MTggNDUuMjE2NiAyMC4wMDEyIDQzLjUxNjRMMTguMTAzNiAzOC43MDQ5QzE2Ljg3NTIgMzUuNTkwMSAxNC40MDk3IDMzLjEyNDcgMTEuMjk1IDMxLjg5NjRMNi40ODM1NSAyOS45OTg3QzQuNzgzMjMgMjkuMzI4IDQuNzgzMjMgMjYuOTIxOCA2LjQ4MzU1IDI2LjI1MTJMMTEuMjk1IDI0LjM1MzVDMTQuNDA5NyAyMy4xMjUxIDE2Ljg3NTIgMjAuNjU5NiAxOC4xMDM2IDE3LjU0NDlMMjAuMDAxMiAxMi43MzM1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM3LjgzOSA1LjY4NjQ2QzM4LjA5MDQgNS4wNDg4NSAzOC45OTI5IDUuMDQ4ODUgMzkuMjQ0NCA1LjY4NjQ2TDM5Ljk1NTkgNy40OTA3NUM0MC40MTY3IDguNjU4NzUgNDEuMzQxMyA5LjU4MzMzIDQyLjUwOTIgMTAuMDQ0TDQ0LjMxMzYgMTAuNzU1NkM0NC45NTExIDExLjAwNzEgNDQuOTUxMSAxMS45MDk0IDQ0LjMxMzYgMTIuMTYwOUw0Mi41MDkyIDEyLjg3MjVDNDEuMzQxMyAxMy4zMzMyIDQwLjQxNjcgMTQuMjU3NyAzOS45NTU5IDE1LjQyNTdMMzkuMjQ0NCAxNy4yM0MzOC45OTI5IDE3Ljg2NzYgMzguMDkwNCAxNy44Njc2IDM3LjgzOSAxNy4yM0wzNy4xMjc1IDE1LjQyNTdDMzYuNjY2NyAxNC4yNTc3IDM1Ljc0MjEgMTMuMzMzMiAzNC41NzQyIDEyLjg3MjVMMzIuNzY5OCAxMi4xNjA5QzMyLjEzMjMgMTEuOTA5NCAzMi4xMzIzIDExLjAwNzEgMzIuNzY5OCAxMC43NTU2TDM0LjU3NDIgMTAuMDQ0QzM1Ljc0MjEgOS41ODMzMyAzNi42NjY3IDguNjU4NzUgMzcuMTI3NSA3LjQ5MDc1TDM3LjgzOSA1LjY4NjQ2WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg==" alt aria-hidden="true" class="w-[19px] h-[19px] shrink-0 object-contain">
+            <span data-design-text-token="title-md" class="font-title text-title-md">AI 展覽雷達</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary text-balance">輸入興趣，立即推薦免久候攤位</p>
+        </div>
+        <span class="shrink-0 rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-sm">
+          <span data-design-text-token="label-sm">立即詢問</span>
+        </span>
+      </a>
+
+      <!-- Active Queue Strip -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">我的即時叫號</h2>
+          <a href="all_my_tickets.html" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary hover:underline">查看全部</a>
+        </div>
+        <div id="active-queue-card"></div>
+      </section>
+
+      <!-- Public Booth Directory -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">熱門參展攤商</h2>
+          <a href="my_favorite.html" data-design-text-token="label-sm" class="flex items-center gap-1 font-label text-label-sm text-favorite hover:underline">
+            <span class="material-symbols-outlined text-body-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+            <span>我的收藏</span>
+          </a>
+        </div>
+        <div id="booth-directory-list" class="flex flex-col gap-gutter-md">
+          <!-- 預設靜態呈現 5 家熱門廠商卡片（JS 載入後會同步綁定即時資料與收藏狀態） -->
+          <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">N814 • 4F N區右側 • 遊戲區</span>
+                <h3 class="font-title text-title-lg text-light-on-surface">任天堂 Nintendo</h3>
+              </div>
+              <button type="button" data-fav-id="N814" aria-label="取消收藏任天堂 Nintendo" class="p-2 -m-2 rounded-full text-favorite hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+              </button>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">全場最大規模展區！提供超過 120 台試玩機台與瑪利歐主題展示。</p>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">目前跳號 0048</span>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="ai_map_svg.html?booth=N814" class="flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                  <span>地圖定位</span>
+                </a>
+                <a href="scanner.html?booth=N814" class="flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                  <span>掃碼取號</span>
+                </a>
+              </div>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">BG-MAIN • 4F 最右側專區 • 大會特色專區</span>
+                <h3 class="font-title text-title-lg text-light-on-surface">桌遊樂園（寶可夢卡牌 N613P）</h3>
+              </div>
+              <button type="button" data-fav-id="BG-MAIN" aria-label="取消收藏桌遊樂園（寶可夢卡牌 N613P）" class="p-2 -m-2 rounded-full text-favorite hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+              </button>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">集結 31 家桌遊與集換式卡牌品牌（寶可夢 TCG、Disney Lorcana、Magic 等），提供新手教學與試玩對戰。</p>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">目前跳號 0023</span>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="ai_map_svg.html?booth=BG-MAIN" class="flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                  <span>地圖定位</span>
+                </a>
+                <a href="scanner.html?booth=BG-MAIN" class="flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                  <span>掃碼取號</span>
+                </a>
+              </div>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">M520 • 4F M區中央 • 遊戲區</span>
+                <h3 class="font-title text-title-lg text-light-on-surface">台灣萬代南夢宮娛樂</h3>
+              </div>
+              <button type="button" data-fav-id="M520" aria-label="加入收藏台灣萬代南夢宮娛樂" class="p-2 -m-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;" aria-hidden="true">favorite</span>
+              </button>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">展出《艾爾登法環 褪色者版》、《噬血代碼 II》等重點大作試玩。</p>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">目前跳號 0036</span>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="ai_map_svg.html?booth=M520" class="flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                  <span>地圖定位</span>
+                </a>
+                <a href="scanner.html?booth=M520" class="flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                  <span>掃碼取號</span>
+                </a>
+              </div>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">L1108 • 4F L區上方 • 遊戲區</span>
+                <h3 class="font-title text-title-lg text-light-on-surface">絕區零</h3>
+              </div>
+              <button type="button" data-fav-id="L1108" aria-label="加入收藏絕區零" class="p-2 -m-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;" aria-hidden="true">favorite</span>
+              </button>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">HoYoverse 熱門動作遊戲《絕區零》實機試玩與舞台活動。</p>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">目前跳號 0034</span>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="ai_map_svg.html?booth=L1108" class="flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                  <span>地圖定位</span>
+                </a>
+                <a href="scanner.html?booth=L1108" class="flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                  <span>掃碼取號</span>
+                </a>
+              </div>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">N602P • 4F N區中段 • 遊戲區</span>
+                <h3 class="font-title text-title-lg text-light-on-surface">鳴潮 Wuthering Waves</h3>
+              </div>
+              <button type="button" data-fav-id="N602P" aria-label="加入收藏鳴潮 Wuthering Waves" class="p-2 -m-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;" aria-hidden="true">favorite</span>
+              </button>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">《鳴潮》大型角色立繪牆、實機挑戰與 Coser 互動區。</p>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">目前跳號 0033</span>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="ai_map_svg.html?booth=N602P" class="flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                  <span>地圖定位</span>
+                </a>
+                <a href="scanner.html?booth=N602P" class="flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                  <span>掃碼取號</span>
+                </a>
+              </div>
+            </footer>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent 4-Tab Bottom Navigation (index.html standard) -->
+    <nav id="app-tabbar" aria-label="主導覽列" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] h-[76px] bg-light-surface-container-lowest text-light-on-surface border border-outline-variant/60 rounded-full shadow-[0_8px_24px_-4px_rgba(0,42,96,0.12)] z-40 grid grid-cols-4 items-center px-3 gap-1">
+      <a href="index.html" aria-current="page" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full bg-nav-active-bg text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">首頁</span>
+      </a>
+      <a href="scanner.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">qr_code_scanner</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">掃碼</span>
+      </a>
+      <a href="all_my_tickets.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">confirmation_number</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">整理券</span>
+      </a>
+      <a href="my_account.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">帳戶</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var FAV_KEY = 'smartqpass_v1_favorites';
+      var DEFAULT_FAVS = ['N814', 'BG-MAIN'];
+
+      function readFavs() {
+        try {
+          var raw = localStorage.getItem(FAV_KEY);
+          return raw ? JSON.parse(raw) : DEFAULT_FAVS.slice();
+        } catch (e) {
+          return DEFAULT_FAVS.slice();
+        }
+      }
+
+      function writeFavs(list) {
+        try {
+          localStorage.setItem(FAV_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function syncStaticHearts() {
+        if (window.__smartqModuleLoaded) return;
+        var favs = readFavs();
+        document.querySelectorAll('button[data-fav-id]').forEach(function (btn) {
+          var id = btn.getAttribute('data-fav-id');
+          var isFav = favs.indexOf(id) !== -1;
+          var icon = btn.querySelector('.material-symbols-outlined');
+          btn.classList.toggle('text-favorite', isFav);
+          btn.classList.toggle('text-light-on-surface-variant', !isFav);
+          if (icon) {
+            icon.style.fontVariationSettings = "'FILL' " + (isFav ? 1 : 0);
+          }
+        });
+      }
+
+      var listEl = document.getElementById('booth-directory-list');
+      if (listEl) {
+        listEl.addEventListener('click', function (e) {
+          if (window.__smartqModuleLoaded) return;
+          var btn = e.target.closest('button[data-fav-id]');
+          if (!btn) return;
+          var id = btn.getAttribute('data-fav-id');
+          var favs = readFavs();
+          var idx = favs.indexOf(id);
+          if (idx !== -1) {
+            favs.splice(idx, 1);
+          } else {
+            favs.push(id);
+          }
+          writeFavs(favs);
+          syncStaticHearts();
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', syncStaticHearts);
+      window.addEventListener('pageshow', syncStaticHearts);
+    })();
+  </script>
+
+  <script type="module">
+    window.__smartqModuleLoaded = true;
+    import {
+      BOOTHS_DATA,
+      getTickets,
+      isFavorite,
+      toggleFavorite,
+      pad4
+    } from './js/store.js';
+    import {
+      applyResponsiveShellStyles,
+      renderTabbar,
+      renderDemoBanner
+    } from './js/ui-shell.js';
+
+    applyResponsiveShellStyles();
+    renderTabbar('home');
+    renderDemoBanner('demo-mode-banner');
+
+    function renderActiveQueue() {
+      const tickets = getTickets().filter((t) => t.status === 'upcoming');
+      document.getElementById('header-ticket-count').textContent = `${tickets.length} 張進行中`;
+      const container = document.getElementById('active-queue-card');
+
+      if (tickets.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg text-center flex flex-col gap-gutter-sm">
+            <p class="font-body text-body-md text-light-on-surface-variant">目前尚未領取整理券</p>
+            <a href="scanner.html" class="flex self-center items-center gap-1.5 rounded-full bg-btn-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+              <span>立即掃碼取號</span>
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      const t = tickets[0];
+      const waitCount = Math.max(0, t.myNumber - t.currentNumber);
+      container.innerHTML = `
+        <a href="ticket_detail.html?id=${encodeURIComponent(t.id)}" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="block rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm">
+          <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="rounded-full bg-light-secondary text-light-on-secondary px-gutter-md py-gutter-xs font-label text-label-sm shrink-0">${t.boothId}</span>
+              <h3 class="font-title text-title-lg text-light-on-surface truncate">${t.boothName}</h3>
+            </div>
+            <span data-component-id="badge-numeric" role="status" class="inline-flex items-center justify-center rounded-full bg-error-container text-on-error-container px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums shrink-0">
+              前方 ${String(waitCount).padStart(2, '0')} 組
+            </span>
+          </div>
+          <div class="flex items-end justify-between gap-gutter-md pt-gutter-sm border-t border-dashed border-outline">
+            <div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">個人牌號</p>
+              <p class="font-mono text-mono-lg text-light-primary tabular-nums">${pad4(t.myNumber)}</p>
+            </div>
+            <div class="text-right">
+              <p class="font-body text-body-sm text-light-on-surface-variant">目前跳號</p>
+              <p class="font-title text-title-lg text-light-on-surface tabular-nums">${pad4(t.currentNumber)}</p>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderDirectory(query = '') {
+      const listEl = document.getElementById('booth-directory-list');
+      const q = query.trim().toLowerCase();
+      const featuredIds = ['N814', 'BG-MAIN', 'M520', 'L1108', 'N602P'];
+      const source = q
+        ? BOOTHS_DATA.filter((b) =>
+            b.id.toLowerCase().includes(q) ||
+            b.name.toLowerCase().includes(q) ||
+            b.desc.toLowerCase().includes(q)
+          )
+        : BOOTHS_DATA.filter((b) => featuredIds.includes(b.id));
+
+      if (source.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg text-center">
+            <p class="font-body text-body-md text-light-on-surface-variant">找不到符合「${query}」的攤商</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = source
+        .map((b) => {
+          const fav = isFavorite(b.id);
+          return `
+            <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <span class="font-label text-label-sm text-light-primary">${b.id} • ${b.zoneTitle}</span>
+                  <h3 class="font-title text-title-lg text-light-on-surface">${b.name}</h3>
+                </div>
+                <button type="button" data-fav-id="${b.id}" aria-label="${fav ? '取消收藏' : '加入收藏'}${b.name}" class="p-2 -m-2 rounded-full ${fav ? 'text-favorite' : 'text-light-on-surface-variant'} hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                  <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' ${fav ? 1 : 0};" aria-hidden="true">favorite</span>
+                </button>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface-variant">${b.desc}</p>
+              <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">目前跳號 ${pad4(b.currentNumber)}</span>
+                <div class="flex items-center gap-gutter-xs shrink-0">
+                  <a href="ai_map_svg.html?booth=${encodeURIComponent(b.id)}" class="flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                    <span>地圖定位</span>
+                  </a>
+                  <a href="scanner.html?booth=${encodeURIComponent(b.id)}" class="flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                    <span>掃碼取號</span>
+                  </a>
+                </div>
+              </footer>
+            </article>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('button[data-fav-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleFavorite(btn.dataset.favId);
+          renderDirectory(document.getElementById('home-search-input').value);
+        });
+      });
+    }
+
+    document.getElementById('home-search-input').addEventListener('input', (e) => {
+      renderDirectory(e.target.value);
+    });
+
+    renderActiveQueue();
+    renderDirectory();
+
+    window.addEventListener('pageshow', () => {
+      renderActiveQueue();
+      renderDirectory(document.getElementById('home-search-input').value);
+    });
+  </script>
+</body>
+</html>

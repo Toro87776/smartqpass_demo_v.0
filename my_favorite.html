@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>收藏與展場地圖 — 智序遊 SmartQPass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-light-surface flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Header -->
+    <header class="bg-light-surface-container-lowest border-b border-outline-variant px-page-margin pt-safe-top pb-gutter-lg flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTAiIGhlaWdodD0iNzIiIHZpZXdCb3g9IjAgMCA5MCA3MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CjxwYXRoIGQ9Ik03LjY0MjczIDI3LjA4ODJDMy41NDM5NiAyOS41MTkyIDIuMTIyOTggMzMuNzc0MyA0LjIzMjM4IDM3LjMwMDNMMTguNjk2OCA2MS40NzkzQzIwLjgwNjIgNjUuMDA1NCAyNS4yNDA2IDY1Ljc4NzYgMjguNzUzOCA2My43MDM5TDI5LjMzOTQgNjMuMzU2Nkw0NS43MzQ0IDUzLjYzMjdMNjcuOTg0OSA0MC40MzZDNzIuMDgzNyAzOC4wMDUgNzMuNTA0NiAzMy43NSA3MS4zOTUyIDMwLjIyMzlMNTYuOTMwOCA2LjA0NDk2QzU0LjgyMTQgMi41MTg4NyA1MC4zODcgMS43MzY2NCA0Ni4yODgzIDQuMTY3NjFMNy42NDI3MyAyNy4wODgyWiIgZmlsbD0iIzAzMzc2QiIvPgo8cGF0aCBkPSJNOC4zNjU1OCAyNS4yODg3QzMuNDg1NjYgMjcuMzQ4NCAxLjI3NjYgMzEuODE4MiAzLjA2Mzg0IDM2LjAxNjNMMTUuMzE5MiA2NC44MDM0QzE3LjEwNjUgNjkuMDAxNSAyMS44Njg3IDcwLjUyODkgMjYuMDUxNSA2OC43NjM0TDI2Ljc0ODcgNjguNDY5Mkw0Ni4yNjgzIDYwLjIzMDNMNzIuNzU5NCA0OS4wNDkxQzc3LjYzOTMgNDYuOTg5NCA3OS44NDgzIDQyLjUxOTUgNzguMDYxMSAzOC4zMjE0TDY1LjgwNTcgOS41MzQzNkM2NC4wMTg1IDUuMzM2MjYgNTkuMjU2MiAzLjgwODgzIDU0LjM3NjMgNS44Njg1NEw4LjM2NTU4IDI1LjI4ODdaIiBmaWxsPSIjMEE0MTc3Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI3N0cm9rZTBfNTIyXzMwMSIgZmlsbD0id2hpdGUiLz4KPG1hc2sgaWQ9InN0cm9rZTFfNTIyXzMwMSIgZmlsbD0id2hpdGUiPgo8dXNlIHhsaW5rOmhyZWY9IiNzdHJva2UwXzUyMl8zMDEiLz4KPC9tYXNrPgo8cGF0aCBkPSJNMTQuNTMzMiAyNy41OTQzTDE2LjgyOCAyNy4xMDg2QzE2LjIxMjcgMjQuMjI2NiAxOC4wMjU5IDIxLjI2MTQgMjIuMjc4MyAyMC4zNjE0TDIxLjc4ODYgMTguMDY3NUwyMS4yOTg5IDE1Ljc3MzVDMTUuMTgyNSAxNy4wNjggMTAuOTQ5NCAyMi4wNDE5IDEyLjIzODQgMjguMDhMMTQuNTMzMiAyNy41OTQzWk0yMS43ODg2IDE4LjA2NzVMMjIuMjc4MyAyMC4zNjE0TDcxLjE2MDEgMTAuMDE1OUw3MC42NzA0IDcuNzIxOTRMNzAuMTgwNyA1LjQyOEwyMS4yOTg5IDE1Ljc3MzVMMjEuNzg4NiAxOC4wNjc1Wk03MC42NzA0IDcuNzIxOTRMNzEuMTYwMSAxMC4wMTU5Qzc1LjQxMjUgOS4xMTU4OCA3OC4yODAxIDExLjA5MDQgNzguODk1NCAxMy45NzI1TDgxLjE5MDIgMTMuNDg2OEw4My40ODUgMTMuMDAxMUM4Mi4xOTYgNi45NjMwMyA3Ni4yOTcxIDQuMTMzNDkgNzAuMTgwNyA1LjQyOEw3MC42NzA0IDcuNzIxOTRaTTgxLjE5MDIgMTMuNDg2OEw3OC44OTU0IDEzLjk3MjVMODUuNDI0MSA0NC41NTU4TDg3LjcxODkgNDQuMDcwMUw5MC4wMTM3IDQzLjU4NDRMODMuNDg1IDEzLjAwMTFMODEuMTkwMiAxMy40ODY4Wk04Ny43MTg5IDQ0LjA3MDFMODUuNDI0MSA0NC41NTU4Qzg2LjAzOTMgNDcuNDM3OSA4NC4yMjYyIDUwLjQwMyA3OS45NzM4IDUxLjMwM0w4MC40NjM1IDUzLjU5N0w4MC45NTMyIDU1Ljg5MDlDODcuMDY5NiA1NC41OTY0IDkxLjMwMjcgNDkuNjIyNSA5MC4wMTM3IDQzLjU4NDRMODcuNzE4OSA0NC4wNzAxWk04MC40NjM1IDUzLjU5N0w3OS45NzM4IDUxLjMwM0w1MS44Mjk3IDU3LjI1OTVMNTIuMzE5NCA1OS41NTM1TDUyLjgwOTEgNjEuODQ3NEw4MC45NTMyIDU1Ljg5MDlMODAuNDYzNSA1My41OTdaTTMxLjU4MTcgNjMuOTQyNUwzMS4wOTIgNjEuNjQ4NUwzMC4zNTE0IDYxLjgwNTNMMzAuODQxIDY0LjA5OTJMMzEuMzMwNyA2Ni4zOTMyTDMyLjA3MTQgNjYuMjM2NEwzMS41ODE3IDYzLjk0MjVaTTMwLjg0MSA2NC4wOTkyTDMwLjM1MTQgNjEuODA1M0MyNi45NzczIDYyLjUxOTQgMjMuOTk4IDYwLjY5NjIgMjMuMzU2NyA1Ny42OTJMMjEuMDYxOSA1OC4xNzc3TDE4Ljc2NzEgNTguNjYzM0MyMC4wMyA2NC41NzkyIDI1LjgxNzIgNjcuNTYwMSAzMS4zMzA3IDY2LjM5MzJMMzAuODQxIDY0LjA5OTJaTTIxLjA2MTkgNTguMTc3N0wyMy4zNTY3IDU3LjY5MkwxNi44MjggMjcuMTA4NkwxNC41MzMyIDI3LjU5NDNMMTIuMjM4NCAyOC4wOEwxOC43NjcxIDU4LjY2MzNMMjEuMDYxOSA1OC4xNzc3Wk0zMS41ODE3IDYzLjk0MjVMMzIuMDcxNCA2Ni4yMzY0TDUyLjgwOTEgNjEuODQ3NEw1Mi4zMTk0IDU5LjU1MzVMNTEuODI5NyA1Ny4yNTk1TDMxLjA5MiA2MS42NDg1TDMxLjU4MTcgNjMuOTQyNVoiIGZpbGw9IiMxMjM0OUEiIG1hc2s9InVybCgjc3Ryb2tlMV81MjJfMzAxKSIvPgo8cGF0aCBkPSJNMzYuNTcwMyA0NC4yNTRDMzkuMTA5NCA0My43NDA2IDQwLjc0OTcgNDEuMjc0OSA0MC4yMzQxIDM4Ljc0NjdDMzkuNzE4NCAzNi4yMTg1IDM3LjI0MjEgMzQuNTg1MyAzNC43MDMgMzUuMDk4N0MzMi4xNjM5IDM1LjYxMjEgMzAuNTIzNiAzOC4wNzc4IDMxLjAzOTIgNDAuNjA2QzMxLjU1NDkgNDMuMTM0MiAzNC4wMzEyIDQ0Ljc2NzUgMzYuNTcwMyA0NC4yNTRaIiBmaWxsPSIjMDMzNzZCIi8+CjxwYXRoIGQ9Ik01My4wNDU3IDQwLjkyMjVDNTUuNTg0NyA0MC40MDkxIDU3LjIyNTEgMzcuOTQzNCA1Ni43MDk0IDM1LjQxNTJDNTYuMTkzOCAzMi44ODcgNTMuNzE3NCAzMS4yNTM3IDUxLjE3ODQgMzEuNzY3MUM0OC42MzkzIDMyLjI4MDYgNDYuOTk4OSAzNC43NDYzIDQ3LjUxNDYgMzcuMjc0NUM0OC4wMzAyIDM5LjgwMjYgNTAuNTA2NiA0MS40MzU5IDUzLjA0NTcgNDAuOTIyNVoiIGZpbGw9IiMwMzM3NkIiLz4KPHBhdGggZD0iTTY5LjUyMDkgMzcuNTkwN0M3Mi4wNiAzNy4wNzczIDczLjcwMDMgMzQuNjExNiA3My4xODQ3IDMyLjA4MzRDNzIuNjY5MSAyOS41NTUyIDcwLjE5MjcgMjcuOTIxOSA2Ny42NTM2IDI4LjQzNTNDNjUuMTE0NSAyOC45NDg4IDYzLjQ3NDIgMzEuNDE0NSA2My45ODk5IDMzLjk0MjdDNjQuNTA1NSAzNi40NzA5IDY2Ljk4MTggMzguMTA0MSA2OS41MjA5IDM3LjU5MDdaIiBmaWxsPSIjMDMzNzZCIi8+CjxkZWZzPgo8cGF0aCBpZD0ic3Ryb2tlMF81MjJfMzAxIiBkPSJNMjEuNzg4NiAxOC4wNjc1QzE2LjYwNDIgMTkuMTY0NyAxMy41ODExIDIzLjEzNDMgMTQuNTMzMiAyNy41OTQzTDIxLjA2MTkgNTguMTc3N0MyMi4wMTQgNjIuNjM3NyAyNi4zOTcyIDY1LjAzOTcgMzAuODQxIDY0LjA5OTJMMzEuNTgxNyA2My45NDI1TDUyLjMxOTQgNTkuNTUzNUw4MC40NjM1IDUzLjU5N0M4NS42NDc5IDUyLjQ5OTcgODguNjcxIDQ4LjUzMDIgODcuNzE4OSA0NC4wNzAxTDgxLjE5MDIgMTMuNDg2OEM4MC4yMzgxIDkuMDI2NyA3NS44NTQ4IDYuNjI0NjkgNzAuNjcwNCA3LjcyMTk0TDIxLjc4ODYgMTguMDY3NVoiLz4KPC9kZWZzPgo8L3N2Zz4K" alt="SmartQPass" class="w-8 h-8 object-contain">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">我的收藏</h1>
+      </div>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">南港展覽館 1F</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
+      <!-- AI Assistant Prompt -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-gutter-sm">AI 尋攤助理</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined absolute left-4 text-light-primary text-title-lg">auto_awesome</span>
+          <input type="search" placeholder="輸入想找的攤位類型或品牌，例如：AI 筆電..." class="w-full rounded-full border border-outline-variant bg-light-surface-container-lowest pl-11 pr-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-primary-container">
+        </div>
+      </label>
+
+      <!-- Segmented Switch: Favorites / Map -->
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="flex flex-col gap-gutter-md">
+        <div role="tablist" aria-label="收藏與地圖切換" class="grid grid-cols-2 rounded-full bg-light-surface-container-high p-gutter-xs">
+          <button role="tab" id="tab-fav" aria-selected="true" aria-controls="panel-fav" type="button" onclick="switchFavMap(&#39;fav&#39;)" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary py-gutter-sm px-gutter-md font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+            <span data-design-text-token="label-lg">收藏攤位</span>
+          </button>
+          <button role="tab" id="tab-map" aria-selected="false" aria-controls="panel-map" type="button" onclick="switchFavMap(&#39;map&#39;)" class="inline-flex items-center justify-center gap-gutter-xs rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-md font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+            <span data-design-text-token="label-lg">展場平面圖</span>
+          </button>
+        </div>
+
+        <!-- Favorites List -->
+        <div role="tabpanel" id="panel-fav" aria-labelledby="tab-fav" class="flex flex-col gap-gutter-md">
+          <!-- 預設靜態呈現收藏卡片：任天堂、寶可夢卡牌 -->
+          <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">N814 • 4F N區右側 • 遊戲區</span>
+                <h2 class="font-title text-title-lg text-light-on-surface">任天堂 Nintendo</h2>
+              </div>
+              <button type="button" data-remove-fav="N814" aria-label="取消收藏 任天堂 Nintendo" class="p-2 -m-2 rounded-full text-favorite hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+              </button>
+            </header>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">目前跳號 0048</span>
+              <div class="flex items-center gap-gutter-xs">
+                <a href="ai_map_svg.html?booth=N814" class="inline-flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] transition-colors text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                  <span>地圖定位</span>
+                </a>
+                <a href="scanner.html?booth=N814" class="inline-flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                  <span>掃碼取號</span>
+                </a>
+              </div>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">BG-MAIN • 4F 最右側專區 • 大會特色專區</span>
+                <h2 class="font-title text-title-lg text-light-on-surface">桌遊樂園（寶可夢卡牌 N613P）</h2>
+              </div>
+              <button type="button" data-remove-fav="BG-MAIN" aria-label="取消收藏 桌遊樂園（寶可夢卡牌 N613P）" class="p-2 -m-2 rounded-full text-favorite hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+              </button>
+            </header>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">目前跳號 0023</span>
+              <div class="flex items-center gap-gutter-xs">
+                <a href="ai_map_svg.html?booth=BG-MAIN" class="inline-flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] transition-colors text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                  <span>地圖定位</span>
+                </a>
+                <a href="scanner.html?booth=BG-MAIN" class="inline-flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                  <span>掃碼取號</span>
+                </a>
+              </div>
+            </footer>
+          </article>
+        </div>
+
+        <!-- Floor Map Panel -->
+        <div role="tabpanel" id="panel-map" aria-labelledby="tab-map" hidden class="flex flex-col gap-gutter-md">
+          <div class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">4F 主展區平面圖</span>
+              <a href="ai_map_svg.html" class="rounded-full bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs font-label text-label-sm hover:underline">開啟互動向量地圖 →</a>
+            </div>
+            <div id="fav-mini-map-grid" class="rounded-lg bg-light-surface-container-low border border-outline-variant p-gutter-lg grid grid-cols-2 gap-gutter-sm">
+              <a href="ai_map_svg.html?booth=N814" class="rounded-md bg-light-primary text-light-on-primary p-gutter-md text-center flex flex-col gap-gutter-xs hover:bg-btn-primary transition">
+                <span class="font-label text-label-sm">N814</span>
+                <span class="font-body text-body-sm truncate">任天堂 Nintendo</span>
+              </a>
+              <a href="ai_map_svg.html?booth=BG-MAIN" class="rounded-md bg-light-primary text-light-on-primary p-gutter-md text-center flex flex-col gap-gutter-xs hover:bg-btn-primary transition">
+                <span class="font-label text-label-sm">BG-MAIN</span>
+                <span class="font-body text-body-sm truncate">桌遊樂園（寶可夢卡牌 N613P）</span>
+              </a>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">點擊任一收藏攤位即可開啟 4F 向量平面圖並自動定位。</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Persistent 4-Tab Bottom Navigation -->
+    <nav id="app-tabbar" aria-label="主導覽列" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] h-[76px] bg-light-surface-container-lowest text-light-on-surface border border-outline-variant/60 rounded-full shadow-[0_8px_24px_-4px_rgba(0,42,96,0.12)] z-40 grid grid-cols-4 items-center px-3 gap-1">
+      <a href="index.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">首頁</span>
+      </a>
+      <a href="scanner.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">qr_code_scanner</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">掃碼</span>
+      </a>
+      <a href="all_my_tickets.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">confirmation_number</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">整理券</span>
+      </a>
+      <a href="my_account.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">帳戶</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function switchFavMap(tab) {
+      var btnFav = document.getElementById('tab-fav');
+      var btnMap = document.getElementById('tab-map');
+      var panelFav = document.getElementById('panel-fav');
+      var panelMap = document.getElementById('panel-map');
+      if (tab === 'map') {
+        btnMap.setAttribute('aria-selected', 'true');
+        btnFav.setAttribute('aria-selected', 'false');
+        btnMap.className = 'inline-flex items-center justify-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary py-gutter-sm px-gutter-md font-label text-label-lg';
+        btnFav.className = 'inline-flex items-center justify-center gap-gutter-xs rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-md font-label text-label-lg';
+        panelFav.hidden = true;
+        panelMap.hidden = false;
+      } else {
+        btnFav.setAttribute('aria-selected', 'true');
+        btnMap.setAttribute('aria-selected', 'false');
+        btnFav.className = 'inline-flex items-center justify-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary py-gutter-sm px-gutter-md font-label text-label-lg';
+        btnMap.className = 'inline-flex items-center justify-center gap-gutter-xs rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-md font-label text-label-lg';
+        panelFav.hidden = false;
+        panelMap.hidden = true;
+      }
+    }
+  </script>
+
+  <script>
+    (function () {
+      var FAV_KEY = 'smartqpass_v1_favorites';
+      var DEFAULT_FAVS = ['N814', 'BG-MAIN'];
+      var FALLBACK_BOOTHS = [
+        { id: 'N814', name: '任天堂 Nintendo', zoneTitle: '4F N區右側 • 遊戲區', currentNumber: 48 },
+        { id: 'BG-MAIN', name: '桌遊樂園（寶可夢卡牌 N613P）', zoneTitle: '4F 最右側專區 • 大會特色專區', currentNumber: 23 },
+        { id: 'M520', name: '台灣萬代南夢宮娛樂', zoneTitle: '4F M區中央 • 遊戲區', currentNumber: 36 },
+        { id: 'L1108', name: '絕區零', zoneTitle: '4F L區上方 • 遊戲區', currentNumber: 34 },
+        { id: 'N602P', name: '鳴潮 Wuthering Waves', zoneTitle: '4F N區中段 • 遊戲區', currentNumber: 33 }
+      ];
+
+      function readFavs() {
+        try {
+          var raw = localStorage.getItem(FAV_KEY);
+          return raw ? JSON.parse(raw) : DEFAULT_FAVS.slice();
+        } catch (e) {
+          return DEFAULT_FAVS.slice();
+        }
+      }
+
+      function writeFavs(list) {
+        try {
+          localStorage.setItem(FAV_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function pad4(num) {
+        return String(Math.max(0, Number(num) || 0)).padStart(4, '0');
+      }
+
+      function renderFallbackFavorites() {
+        if (window.__smartqModuleLoaded) return;
+        var favIds = readFavs();
+        var favBooths = FALLBACK_BOOTHS.filter(function (b) { return favIds.indexOf(b.id) !== -1; });
+        var panelFav = document.getElementById('panel-fav');
+        var miniMapGrid = document.getElementById('fav-mini-map-grid');
+        if (!panelFav || !miniMapGrid) return;
+
+        if (favBooths.length === 0) {
+          panelFav.innerHTML =
+            '<div class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-xl text-center flex flex-col gap-gutter-md">' +
+              '<span class="material-symbols-outlined text-display-lg-mobile text-light-on-surface-variant mx-auto" aria-hidden="true">favorite_border</span>' +
+              '<p class="font-body text-body-md text-light-on-surface-variant">目前尚未收藏任何攤商</p>' +
+              '<div class="flex items-center justify-center gap-gutter-sm">' +
+                '<a href="ai_choose.html" class="rounded-full bg-btn-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-sm">AI 尋攤推薦</a>' +
+                '<a href="index.html" class="rounded-full bg-light-surface-container-high text-light-on-surface px-gutter-lg py-gutter-xs font-label text-label-sm">逛逛首頁</a>' +
+              '</div>' +
+            '</div>';
+          miniMapGrid.innerHTML = '<p class="col-span-2 text-center font-body text-body-sm text-light-on-surface-variant">尚無收藏攤位可定位</p>';
+          return;
+        }
+
+        panelFav.innerHTML = favBooths.map(function (b) {
+          return (
+            '<article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">' +
+              '<header class="flex items-start justify-between gap-gutter-sm">' +
+                '<div>' +
+                  '<span class="font-label text-label-sm text-light-primary">' + b.id + ' • ' + b.zoneTitle + '</span>' +
+                  '<h2 class="font-title text-title-lg text-light-on-surface">' + b.name + '</h2>' +
+                '</div>' +
+                '<button type="button" data-remove-fav="' + b.id + '" aria-label="取消收藏 ' + b.name + '" class="p-2 -m-2 rounded-full text-favorite hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">' +
+                  '<span class="material-symbols-outlined" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true">favorite</span>' +
+                '</button>' +
+              '</header>' +
+              '<footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">' +
+                '<span class="font-mono text-mono-sm text-light-on-surface tabular-nums">目前跳號 ' + pad4(b.currentNumber) + '</span>' +
+                '<div class="flex items-center gap-gutter-xs">' +
+                  '<a href="ai_map_svg.html?booth=' + encodeURIComponent(b.id) + '" class="inline-flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] transition-colors text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">' +
+                    '<span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span><span>地圖定位</span>' +
+                  '</a>' +
+                  '<a href="scanner.html?booth=' + encodeURIComponent(b.id) + '" class="inline-flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">' +
+                    '<span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span><span>掃碼取號</span>' +
+                  '</a>' +
+                '</div>' +
+              '</footer>' +
+            '</article>'
+          );
+        }).join('');
+
+        miniMapGrid.innerHTML = favBooths.map(function (b) {
+          return (
+            '<a href="ai_map_svg.html?booth=' + encodeURIComponent(b.id) + '" class="rounded-md bg-light-primary text-light-on-primary p-gutter-md text-center flex flex-col gap-gutter-xs hover:bg-btn-primary transition">' +
+              '<span class="font-label text-label-sm">' + b.id + '</span>' +
+              '<span class="font-body text-body-sm truncate">' + b.name + '</span>' +
+            '</a>'
+          );
+        }).join('');
+      }
+
+      var panelFavEl = document.getElementById('panel-fav');
+      if (panelFavEl) {
+        panelFavEl.addEventListener('click', function (e) {
+          if (window.__smartqModuleLoaded) return;
+          var btn = e.target.closest('button[data-remove-fav]');
+          if (!btn) return;
+          var id = btn.getAttribute('data-remove-fav');
+          var favs = readFavs().filter(function (x) { return x !== id; });
+          writeFavs(favs);
+          renderFallbackFavorites();
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', renderFallbackFavorites);
+      window.addEventListener('pageshow', renderFallbackFavorites);
+    })();
+  </script>
+
+  <script type="module">
+    window.__smartqModuleLoaded = true;
+    import {
+      BOOTHS_DATA,
+      getFavorites,
+      toggleFavorite,
+      pad4
+    } from './js/store.js';
+    import {
+      applyResponsiveShellStyles,
+      renderTabbar
+    } from './js/ui-shell.js';
+
+    applyResponsiveShellStyles();
+    renderTabbar('');
+
+    function renderFavorites() {
+      const favIds = getFavorites();
+      const favBooths = BOOTHS_DATA.filter((b) => favIds.includes(b.id));
+      const panelFav = document.getElementById('panel-fav');
+      const miniMapGrid = document.getElementById('fav-mini-map-grid');
+
+      if (favBooths.length === 0) {
+        panelFav.innerHTML = `
+          <div class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-xl text-center flex flex-col gap-gutter-md">
+            <span class="material-symbols-outlined text-display-lg-mobile text-light-on-surface-variant mx-auto" aria-hidden="true">favorite_border</span>
+            <p class="font-body text-body-md text-light-on-surface-variant">目前尚未收藏任何攤商</p>
+            <div class="flex items-center justify-center gap-gutter-sm">
+              <a href="ai_choose.html" class="rounded-full bg-btn-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-sm">AI 尋攤推薦</a>
+              <a href="index.html" class="rounded-full bg-light-surface-container-high text-light-on-surface px-gutter-lg py-gutter-xs font-label text-label-sm">逛逛首頁</a>
+            </div>
+          </div>
+        `;
+        miniMapGrid.innerHTML = '<p class="col-span-2 text-center font-body text-body-sm text-light-on-surface-variant">尚無收藏攤位可定位</p>';
+        return;
+      }
+
+      panelFav.innerHTML = favBooths
+        .map((b) => `
+          <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">${b.id} • ${b.zoneTitle}</span>
+                <h2 class="font-title text-title-lg text-light-on-surface">${b.name}</h2>
+              </div>
+              <button type="button" data-remove-fav="${b.id}" aria-label="取消收藏 ${b.name}" class="p-2 -m-2 rounded-full text-favorite hover:bg-light-surface-container-low active:scale-90 transition-all cursor-pointer">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+              </button>
+            </header>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">目前跳號 ${pad4(b.currentNumber)}</span>
+              <div class="flex items-center gap-gutter-xs">
+                <a href="ai_map_svg.html?booth=${encodeURIComponent(b.id)}" class="inline-flex items-center gap-gutter-xs rounded-full bg-[#3BAAFC] hover:bg-[#2a99ec] transition-colors text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+                  <span>地圖定位</span>
+                </a>
+                <a href="scanner.html?booth=${encodeURIComponent(b.id)}" class="inline-flex items-center gap-gutter-xs rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+                  <span>掃碼取號</span>
+                </a>
+              </div>
+            </footer>
+          </article>
+        `)
+        .join('');
+
+      panelFav.querySelectorAll('button[data-remove-fav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleFavorite(btn.dataset.removeFav);
+          renderFavorites();
+        });
+      });
+
+      miniMapGrid.innerHTML = favBooths
+        .map((b) => `
+          <a href="ai_map_svg.html?booth=${encodeURIComponent(b.id)}" class="rounded-md bg-light-primary text-light-on-primary p-gutter-md text-center flex flex-col gap-gutter-xs hover:bg-btn-primary transition">
+            <span class="font-label text-label-sm">${b.id}</span>
+            <span class="font-body text-body-sm truncate">${b.name}</span>
+          </a>
+        `)
+        .join('');
+    }
+
+    renderFavorites();
+    window.addEventListener('pageshow', renderFavorites);
+  </script>
+
+
+</body></html>

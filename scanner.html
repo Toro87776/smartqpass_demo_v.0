@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>掃碼取號 — 智序遊 SmartQPass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-dark-surface text-dark-on-surface flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Camera Header -->
+    <header class="px-page-margin pt-safe-top pb-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTAiIGhlaWdodD0iNzIiIHZpZXdCb3g9IjAgMCA5MCA3MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CjxwYXRoIGQ9Ik03LjY0MjczIDI3LjA4ODJDMy41NDM5NiAyOS41MTkyIDIuMTIyOTggMzMuNzc0MyA0LjIzMjM4IDM3LjMwMDNMMTguNjk2OCA2MS40NzkzQzIwLjgwNjIgNjUuMDA1NCAyNS4yNDA2IDY1Ljc4NzYgMjguNzUzOCA2My43MDM5TDI5LjMzOTQgNjMuMzU2Nkw0NS43MzQ0IDUzLjYzMjdMNjcuOTg0OSA0MC40MzZDNzIuMDgzNyAzOC4wMDUgNzMuNTA0NiAzMy43NSA3MS4zOTUyIDMwLjIyMzlMNTYuOTMwOCA2LjA0NDk2QzU0LjgyMTQgMi41MTg4NyA1MC4zODcgMS43MzY2NCA0Ni4yODgzIDQuMTY3NjFMNy42NDI3MyAyNy4wODgyWiIgZmlsbD0iIzAzMzc2QiIvPgo8cGF0aCBkPSJNOC4zNjU1OCAyNS4yODg3QzMuNDg1NjYgMjcuMzQ4NCAxLjI3NjYgMzEuODE4MiAzLjA2Mzg0IDM2LjAxNjNMMTUuMzE5MiA2NC44MDM0QzE3LjEwNjUgNjkuMDAxNSAyMS44Njg3IDcwLjUyODkgMjYuMDUxNSA2OC43NjM0TDI2Ljc0ODcgNjguNDY5Mkw0Ni4yNjgzIDYwLjIzMDNMNzIuNzU5NCA0OS4wNDkxQzc3LjYzOTMgNDYuOTg5NCA3OS44NDgzIDQyLjUxOTUgNzguMDYxMSAzOC4zMjE0TDY1LjgwNTcgOS41MzQzNkM2NC4wMTg1IDUuMzM2MjYgNTkuMjU2MiAzLjgwODgzIDU0LjM3NjMgNS44Njg1NEw4LjM2NTU4IDI1LjI4ODdaIiBmaWxsPSIjMEE0MTc3Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI3N0cm9rZTBfNTIyXzMwMSIgZmlsbD0id2hpdGUiLz4KPG1hc2sgaWQ9InN0cm9rZTFfNTIyXzMwMSIgZmlsbD0id2hpdGUiPgo8dXNlIHhsaW5rOmhyZWY9IiNzdHJva2UwXzUyMl8zMDEiLz4KPC9tYXNrPgo8cGF0aCBkPSJNMTQuNTMzMiAyNy41OTQzTDE2LjgyOCAyNy4xMDg2QzE2LjIxMjcgMjQuMjI2NiAxOC4wMjU5IDIxLjI2MTQgMjIuMjc4MyAyMC4zNjE0TDIxLjc4ODYgMTguMDY3NUwyMS4yOTg5IDE1Ljc3MzVDMTUuMTgyNSAxNy4wNjggMTAuOTQ5NCAyMi4wNDE5IDEyLjIzODQgMjguMDhMMTQuNTMzMiAyNy41OTQzWk0yMS43ODg2IDE4LjA2NzVMMjIuMjc4MyAyMC4zNjE0TDcxLjE2MDEgMTAuMDE1OUw3MC42NzA0IDcuNzIxOTRMNzAuMTgwNyA1LjQyOEwyMS4yOTg5IDE1Ljc3MzVMMjEuNzg4NiAxOC4wNjc1Wk03MC42NzA0IDcuNzIxOTRMNzEuMTYwMSAxMC4wMTU5Qzc1LjQxMjUgOS4xMTU4OCA3OC4yODAxIDExLjA5MDQgNzguODk1NCAxMy45NzI1TDgxLjE5MDIgMTMuNDg2OEw4My40ODUgMTMuMDAxMUM4Mi4xOTYgNi45NjMwMyA3Ni4yOTcxIDQuMTMzNDkgNzAuMTgwNyA1LjQyOEw3MC42NzA0IDcuNzIxOTRaTTgxLjE5MDIgMTMuNDg2OEw3OC44OTU0IDEzLjk3MjVMODUuNDI0MSA0NC41NTU4TDg3LjcxODkgNDQuMDcwMUw5MC4wMTM3IDQzLjU4NDRMODMuNDg1IDEzLjAwMTFMODEuMTkwMiAxMy40ODY4Wk04Ny43MTg5IDQ0LjA3MDFMODUuNDI0MSA0NC41NTU4Qzg2LjAzOTMgNDcuNDM3OSA4NC4yMjYyIDUwLjQwMyA3OS45NzM4IDUxLjMwM0w4MC40NjM1IDUzLjU5N0w4MC45NTMyIDU1Ljg5MDlDODcuMDY5NiA1NC41OTY0IDkxLjMwMjcgNDkuNjIyNSA5MC4wMTM3IDQzLjU4NDRMODcuNzE4OSA0NC4wNzAxWk04MC40NjM1IDUzLjU5N0w3OS45NzM4IDUxLjMwM0w1MS44Mjk3IDU3LjI1OTVMNTIuMzE5NCA1OS41NTM1TDUyLjgwOTEgNjEuODQ3NEw4MC45NTMyIDU1Ljg5MDlMODAuNDYzNSA1My41OTdaTTMxLjU4MTcgNjMuOTQyNUwzMS4wOTIgNjEuNjQ4NUwzMC4zNTE0IDYxLjgwNTNMMzAuODQxIDY0LjA5OTJMMzEuMzMwNyA2Ni4zOTMyTDMyLjA3MTQgNjYuMjM2NEwzMS41ODE3IDYzLjk0MjVaTTMwLjg0MSA2NC4wOTkyTDMwLjM1MTQgNjEuODA1M0MyNi45NzczIDYyLjUxOTQgMjMuOTk4IDYwLjY5NjIgMjMuMzU2NyA1Ny42OTJMMjEuMDYxOSA1OC4xNzc3TDE4Ljc2NzEgNTguNjYzM0MyMC4wMyA2NC41NzkyIDI1LjgxNzIgNjcuNTYwMSAzMS4zMzA3IDY2LjM5MzJMMzAuODQxIDY0LjA5OTJaTTIxLjA2MTkgNTguMTc3N0wyMy4zNTY3IDU3LjY5MkwxNi44MjggMjcuMTA4NkwxNC41MzMyIDI3LjU5NDNMMTIuMjM4NCAyOC4wOEwxOC43NjcxIDU4LjY2MzNMMjEuMDYxOSA1OC4xNzc3Wk0zMS41ODE3IDYzLjk0MjVMMzIuMDcxNCA2Ni4yMzY0TDUyLjgwOTEgNjEuODQ3NEw1Mi4zMTk0IDU5LjU1MzVMNTEuODI5NyA1Ny4yNTk1TDMxLjA5MiA2MS42NDg1TDMxLjU4MTcgNjMuOTQyNVoiIGZpbGw9IiMxMjM0OUEiIG1hc2s9InVybCgjc3Ryb2tlMV81MjJfMzAxKSIvPgo8cGF0aCBkPSJNMzYuNTcwMyA0NC4yNTRDMzkuMTA5NCA0My43NDA2IDQwLjc0OTcgNDEuMjc0OSA0MC4yMzQxIDM4Ljc0NjdDMzkuNzE4NCAzNi4yMTg1IDM3LjI0MjEgMzQuNTg1MyAzNC43MDMgMzUuMDk4N0MzMi4xNjM5IDM1LjYxMjEgMzAuNTIzNiAzOC4wNzc4IDMxLjAzOTIgNDAuNjA2QzMxLjU1NDkgNDMuMTM0MiAzNC4wMzEyIDQ0Ljc2NzUgMzYuNTcwMyA0NC4yNTRaIiBmaWxsPSIjMDMzNzZCIi8+CjxwYXRoIGQ9Ik01My4wNDU3IDQwLjkyMjVDNTUuNTg0NyA0MC40MDkxIDU3LjIyNTEgMzcuOTQzNCA1Ni43MDk0IDM1LjQxNTJDNTYuMTkzOCAzMi44ODcgNTMuNzE3NCAzMS4yNTM3IDUxLjE3ODQgMzEuNzY3MUM0OC42MzkzIDMyLjI4MDYgNDYuOTk4OSAzNC43NDYzIDQ3LjUxNDYgMzcuMjc0NUM0OC4wMzAyIDM5LjgwMjYgNTAuNTA2NiA0MS40MzU5IDUzLjA0NTcgNDAuOTIyNVoiIGZpbGw9IiMwMzM3NkIiLz4KPHBhdGggZD0iTTY5LjUyMDkgMzcuNTkwN0M3Mi4wNiAzNy4wNzczIDczLjcwMDMgMzQuNjExNiA3My4xODQ3IDMyLjA4MzRDNzIuNjY5MSAyOS41NTUyIDcwLjE5MjcgMjcuOTIxOSA2Ny42NTM2IDI4LjQzNTNDNjUuMTE0NSAyOC45NDg4IDYzLjQ3NDIgMzEuNDE0NSA2My45ODk5IDMzLjk0MjdDNjQuNTA1NSAzNi40NzA5IDY2Ljk4MTggMzguMTA0MSA2OS41MjA5IDM3LjU5MDdaIiBmaWxsPSIjMDMzNzZCIi8+CjxkZWZzPgo8cGF0aCBpZD0ic3Ryb2tlMF81MjJfMzAxIiBkPSJNMjEuNzg4NiAxOC4wNjc1QzE2LjYwNDIgMTkuMTY0NyAxMy41ODExIDIzLjEzNDMgMTQuNTMzMiAyNy41OTQzTDIxLjA2MTkgNTguMTc3N0MyMi4wMTQgNjIuNjM3NyAyNi4zOTcyIDY1LjAzOTcgMzAuODQxIDY0LjA5OTJMMzEuNTgxNyA2My45NDI1TDUyLjMxOTQgNTkuNTUzNUw4MC40NjM1IDUzLjU5N0M4NS42NDc5IDUyLjQ5OTcgODguNjcxIDQ4LjUzMDIgODcuNzE4OSA0NC4wNzAxTDgxLjE5MDIgMTMuNDg2OEM4MC4yMzgxIDkuMDI2NyA3NS44NTQ4IDYuNjI0NjkgNzAuNjcwNCA3LjcyMTk0TDIxLjc4ODYgMTguMDY3NVoiLz4KPC9kZWZzPgo8L3N2Zz4K" alt="SmartQPass" class="w-8 h-8 object-contain">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">掃碼取號</h1>
+      </div>
+      <button type="button" onclick="toggleFlash(this)" aria-label="切換手電筒" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface px-gutter-md py-gutter-xs font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">flashlight_on</span>
+        <span data-design-text-token="label-sm">補光燈</span>
+      </button>
+    </header>
+
+    <!-- Viewfinder Reticle -->
+    <main class="flex-1 flex flex-col items-center justify-center px-page-margin gap-gutter-lg">
+      <div class="relative w-64 h-64 rounded-xl bg-dark-surface-container-low border-2 border-dark-tertiary flex items-center justify-center overflow-hidden">
+        <!-- Real Camera Video Stream -->
+        <video id="qr-video" playsinline muted class="hidden w-full h-full object-cover"></video>
+        <canvas id="qr-canvas" class="hidden"></canvas>
+
+        <!-- Corner Brackets -->
+        <span class="pointer-events-none absolute top-3 left-3 w-6 h-6 border-t-4 border-l-4 border-dark-tertiary rounded-tl-sm z-10" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute top-3 right-3 w-6 h-6 border-t-4 border-r-4 border-dark-tertiary rounded-tr-sm z-10" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute bottom-3 left-3 w-6 h-6 border-b-4 border-l-4 border-dark-tertiary rounded-bl-sm z-10" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute bottom-3 right-3 w-6 h-6 border-b-4 border-r-4 border-dark-tertiary rounded-br-sm z-10" aria-hidden="true"></span>
+
+        <!-- Camera Standby / Status Overlay -->
+        <div id="camera-placeholder" class="flex flex-col items-center gap-gutter-sm text-center p-gutter-md z-10">
+          <span class="material-symbols-outlined text-display-lg-mobile text-dark-tertiary" aria-hidden="true">qr_code_scanner</span>
+          <span id="camera-status-text" class="font-label text-label-sm text-dark-on-surface">正在請求相機權限...</span>
+          <button id="btn-retry-camera" type="button" hidden class="mt-1 rounded-full bg-dark-tertiary text-dark-on-tertiary px-gutter-md py-1.5 font-label text-[13px]">
+            重新開啟相機
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center text-center gap-gutter-xs max-w-xs">
+        <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">對準攤位現場取號 QR Code</p>
+        <p id="scan-helper-text" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-pretty">系統將自動識別攤商編號與當前排隊組數，確認後立即領取電子整理券。</p>
+      </div>
+
+      <!-- Clearly Separated Demo Scan Section (For Local / No-Camera Preview) -->
+      <section aria-label="示範掃碼模式" class="w-full rounded-xl bg-dark-surface-container border border-white/10 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-[13px] text-dark-tertiary">示範模式（本機預覽專用，非真實掃碼）</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-xs">
+          <button type="button" data-demo-booth="N814" class="rounded-full bg-btn-primary text-light-on-primary px-gutter-sm py-2 font-label text-[13px] truncate">
+            示範：N814 任天堂
+          </button>
+          <button type="button" data-demo-booth="M520" class="rounded-full bg-dark-surface-container-high text-dark-on-surface px-gutter-sm py-2 font-label text-[13px] truncate">
+            示範：M520 萬代
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent 4-Tab Bottom Navigation -->
+    <nav id="app-tabbar" aria-label="主導覽列" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] h-[76px] bg-light-surface-container-lowest text-light-on-surface border border-outline-variant/60 rounded-full shadow-[0_8px_24px_-4px_rgba(0,42,96,0.12)] z-40 grid grid-cols-4 items-center px-3 gap-1">
+      <a href="index.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">首頁</span>
+      </a>
+      <a href="scanner.html" aria-current="page" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full bg-nav-active-bg text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">qr_code_scanner</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">掃碼</span>
+      </a>
+      <a href="all_my_tickets.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">confirmation_number</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">整理券</span>
+      </a>
+      <a href="my_account.html" class="w-full flex flex-col items-center justify-center gap-1 py-1.5 rounded-full text-light-on-surface-variant active:bg-nav-active-bg active:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">帳戶</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function toggleFlash(btn) {
+      btn.classList.toggle('bg-dark-tertiary');
+      btn.classList.toggle('text-dark-on-tertiary');
+    }
+  </script>
+
+  <script type="module">
+    import { getBoothById, setPendingScan } from './js/store.js';
+    import { applyResponsiveShellStyles, renderTabbar } from './js/ui-shell.js';
+
+    applyResponsiveShellStyles();
+    renderTabbar('scan');
+
+    const video = document.getElementById('qr-video');
+    const canvas = document.getElementById('qr-canvas');
+    const placeholder = document.getElementById('camera-placeholder');
+    const statusText = document.getElementById('camera-status-text');
+    const retryBtn = document.getElementById('btn-retry-camera');
+    const helperText = document.getElementById('scan-helper-text');
+
+    let stream = null;
+    let scanTimer = null;
+    let detector = null;
+
+    function parseBoothFromQr(rawValue) {
+      if (!rawValue) return null;
+      const text = String(rawValue).trim();
+      if (text.includes('booth=')) {
+        try {
+          const url = new URL(text, window.location.origin);
+          const id = url.searchParams.get('booth');
+          return getBoothById(id);
+        } catch {}
+      }
+      const cleaned = text.replace(/^SQP:/i, '').trim();
+      return getBoothById(cleaned);
+    }
+
+    function handleQrDecoded(rawValue) {
+      const booth = parseBoothFromQr(rawValue);
+      if (!booth) {
+        helperText.textContent = `偵測到無效的 QR Code（${rawValue.slice(0, 24)}），請對準 SmartQPass 攤商取號碼。`;
+        return;
+      }
+      stopCamera();
+      setPendingScan({ boothId: booth.id, mode: 'camera' });
+      window.location.href = `confirm_get.html?booth=${encodeURIComponent(booth.id)}&mode=camera`;
+    }
+
+    function stopCamera() {
+      if (scanTimer) {
+        cancelAnimationFrame(scanTimer);
+        scanTimer = null;
+      }
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+    }
+
+    async function startCamera() {
+      stopCamera();
+      retryBtn.hidden = true;
+      placeholder.hidden = false;
+      video.classList.add('hidden');
+      statusText.textContent = '正在請求相機權限...';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusText.textContent = '此瀏覽器或環境不支援相機（需使用 HTTPS 或 localhost）。';
+        retryBtn.hidden = false;
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        placeholder.hidden = true;
+        video.classList.remove('hidden');
+
+        if ('BarcodeDetector' in window) {
+          detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+          scanLoopBarcodeDetector();
+        } else if (typeof window.jsQR === 'function') {
+          scanLoopJsQr();
+        } else {
+          statusText.textContent = '相機已開啟（若裝置不支援自動辨識，可使用下方示範掃碼）';
+        }
+      } catch (err) {
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          statusText.textContent = '相機權限遭拒，請於瀏覽器設定允許相機後重試。';
+        } else if (err.name === 'NotFoundError') {
+          statusText.textContent = '找不到可用相機裝置，可使用下方示範模式預覽。';
+        } else {
+          statusText.textContent = '無法啟動相機（需 HTTPS 或 localhost 環境）。';
+        }
+        retryBtn.hidden = false;
+      }
+    }
+
+    async function scanLoopBarcodeDetector() {
+      if (!stream || !detector) return;
+      try {
+        if (video.readyState >= 2) {
+          const barcodes = await detector.detect(video);
+          if (barcodes.length > 0 && barcodes[0].rawValue) {
+            handleQrDecoded(barcodes[0].rawValue);
+            return;
+          }
+        }
+      } catch {
+        // Ignore transient frame decode error
+      }
+      scanTimer = requestAnimationFrame(scanLoopBarcodeDetector);
+    }
+
+    function scanLoopJsQr() {
+      if (!stream || typeof window.jsQR !== 'function') return;
+      try {
+        if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+          const maxDim = 640;
+          const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+          const w = Math.floor(video.videoWidth * scale);
+          const h = Math.floor(video.videoHeight * scale);
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(video, 0, 0, w, h);
+          const imageData = ctx.getImageData(0, 0, w, h);
+          const code = window.jsQR(imageData.data, w, h, { inversionAttempts: 'dontInvert' });
+          if (code && code.data) {
+            handleQrDecoded(code.data);
+            return;
+          }
+        }
+      } catch {
+        // Ignore transient frame decode error
+      }
+      scanTimer = requestAnimationFrame(scanLoopJsQr);
+    }
+
+    retryBtn.addEventListener('click', startCamera);
+
+    // Demo buttons (explicitly marked as demo mode)
+    const params = new URLSearchParams(window.location.search);
+    const preselectedBooth = params.get('booth');
+    if (preselectedBooth) {
+      const b = getBoothById(preselectedBooth);
+      if (b) {
+        const firstDemo = document.querySelector('button[data-demo-booth]');
+        if (firstDemo) {
+          firstDemo.dataset.demoBooth = b.id;
+          firstDemo.textContent = `示範：${b.id} ${b.name}`;
+        }
+      }
+    }
+
+    document.querySelectorAll('button[data-demo-booth]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const boothId = btn.dataset.demoBooth;
+        stopCamera();
+        setPendingScan({ boothId, mode: 'demo' });
+        window.location.href = `confirm_get.html?booth=${encodeURIComponent(boothId)}&mode=demo`;
+      });
+    });
+
+    window.addEventListener('pagehide', stopCamera);
+    startCamera();
+  </script>
+
+
+</body></html>

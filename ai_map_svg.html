@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 台北國際電玩展 4F 玩家區向量平面圖</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f1f2f1;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Reference 11.jpg map-zoom-container architecture */
+    #map-zoom-container {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: #f1f2f1;
+      cursor: grab;
+      display: flex;
+      padding: 24px;
+    }
+
+    #map-zoom-container:active {
+      cursor: grabbing;
+    }
+
+    #map-container {
+      position: relative;
+      margin: auto;
+      aspect-ratio: 1400 / 960;
+      flex-shrink: 0;
+      transform-origin: center center;
+      transition: width 0.18s ease-out, height 0.18s ease-out;
+    }
+
+    /* 逆時針轉回 90 度（0deg 正向顯示：1400x960 橫向展區原圖） */
+    #map-vector {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      border: 3px solid #2b6cb0;
+    }
+
+    /* 手機橫放時自適應滿版寬高 */
+    @media (orientation: landscape) and (max-height: 560px) {
+      .smartq-phone-frame {
+        max-width: 100% !important;
+        width: 100% !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        border-left: none !important;
+        border-right: none !important;
+      }
+      #map-zoom-container {
+        padding: 12px;
+      }
+    }
+
+    /* Booth block styling (.vb from 11.jpg reference) */
+    .vb {
+      position: absolute;
+      border-radius: 6px;
+      border: 1.2px solid rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2px;
+      cursor: pointer;
+      transition: filter 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+      overflow: hidden;
+    }
+
+    .vb:hover {
+      filter: brightness(0.96);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+      z-index: 25;
+    }
+
+    .vb.dimmed {
+      opacity: 0.28;
+    }
+
+    .vb.selected-booth {
+      outline: 2.5px solid #1d4ed8;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+      z-index: 30;
+    }
+
+    /* Custom subtle scrollbars */
+    #map-zoom-container::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    #map-zoom-container::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.5);
+      border-radius: 9999px;
+    }
+  </style>
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body class="bg-[#f3f3f3] antialiased">
+  <!-- Mobile-First App Shell (跟隨 index.html 寬度 max-w-[440px] 與高度 min-h-[max(884px,100dvh)]) -->
+  <div class="smartq-phone-frame relative w-full max-w-[440px] mx-auto h-[100dvh] bg-white min-[441px]:shadow-[0_24px_64px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col">
+
+  <!-- Top Minimal Toolbar -->
+  <header class="h-14 px-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button
+        type="button"
+        onclick="if (history.length > 1) { history.back(); } else { window.location.href = 'index.html'; }"
+        aria-label="返回上一頁"
+        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 transition"
+      >
+        ← 返回
+      </button>
+      <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold text-sm tracking-wide shrink-0">4F 玩家區</span>
+      <h1 class="text-sm md:text-lg font-bold text-slate-800 truncate">2026 台北國際電玩展</h1>
+    </div>
+
+    <!-- Search Filter Input -->
+    <div class="flex items-center gap-2">
+      <div class="relative hidden sm:block">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="搜尋攤位名稱或編號（如：任天堂、N814）"
+          oninput="handleSearch(this.value)"
+          class="w-64 pl-3.5 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white"
+        />
+        <button
+          id="clear-search"
+          type="button"
+          onclick="clearSearch()"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+        >
+          ✕
+        </button>
+      </div>
+      <button
+        type="button"
+        onclick="resetAllFilters()"
+        class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs md:text-sm font-semibold transition"
+      >
+        顯示全部
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Map Viewport -->
+  <div class="relative flex-1 overflow-hidden">
+
+    <!-- Top-Left: Color Category Legend Dropdown (預設收合，點擊展開) -->
+    <div id="legend-dropdown" class="absolute top-3 left-3 z-30 bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-slate-200/90 w-48 max-h-[calc(100%-24px)] overflow-y-auto">
+      <button
+        id="legend-toggle-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="legend-list"
+        onclick="toggleLegendDropdown()"
+        class="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-slate-50/80 rounded-2xl transition cursor-pointer"
+      >
+        <span class="text-sm font-extrabold text-slate-800 tracking-tight">4F 展區圖例</span>
+        <svg id="legend-chevron" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div class="hidden space-y-1.5 px-3 pb-3 pt-1.5 border-t border-slate-100" id="legend-list">
+        <button
+          type="button"
+          data-cat="game"
+          onclick="toggleCategory('game')"
+          class="legend-btn w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-slate-50 text-left transition"
+        >
+          <span class="w-5 h-5 rounded-md border border-sky-300 shrink-0" style="background-color: #CFF3FF;"></span>
+          <div class="leading-tight">
+            <div class="text-xs font-bold text-slate-800">遊戲區</div>
+            <div class="text-[10px] text-slate-500">Game Software</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          data-cat="hardware"
+          onclick="toggleCategory('hardware')"
+          class="legend-btn w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-slate-50 text-left transition"
+        >
+          <span class="w-5 h-5 rounded-md border border-lime-300 shrink-0" style="background-color: #F7FFDB;"></span>
+          <div class="leading-tight">
+            <div class="text-xs font-bold text-slate-800">電競品牌</div>
+            <div class="text-[10px] text-slate-500">Gaming Hardware</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          data-cat="entertainment"
+          onclick="toggleCategory('entertainment')"
+          class="legend-btn w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-slate-50 text-left transition"
+        >
+          <span class="w-5 h-5 rounded-md border border-pink-300 shrink-0" style="background-color: #FFE8F7;"></span>
+          <div class="leading-tight">
+            <div class="text-xs font-bold text-slate-800">娛樂周邊</div>
+            <div class="text-[10px] text-slate-500">Entertainment</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          data-cat="activity"
+          onclick="toggleCategory('activity')"
+          class="legend-btn w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-slate-50 text-left transition"
+        >
+          <span class="w-5 h-5 rounded-md border border-amber-300 shrink-0" style="background-color: #FFE9C7;"></span>
+          <div class="leading-tight">
+            <div class="text-xs font-bold text-slate-800">大會活動 / 專區</div>
+            <div class="text-[10px] text-slate-500">TGS Activities</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top-Right: Zoom Controls (+ Zoom In, - Zoom Out, Reset) matching 11.jpg -->
+    <div class="absolute top-4 right-4 z-30 flex flex-col bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden">
+      <button
+        type="button"
+        title="放大地圖"
+        onclick="zoomMap(0.2)"
+        class="w-11 h-11 flex items-center justify-center text-slate-700 hover:bg-sky-50 hover:text-sky-600 active:bg-sky-100 text-xl font-bold border-b border-slate-100 transition"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        title="縮小地圖"
+        onclick="zoomMap(-0.2)"
+        class="w-11 h-11 flex items-center justify-center text-slate-700 hover:bg-sky-50 hover:text-sky-600 active:bg-sky-100 text-xl font-bold border-b border-slate-100 transition"
+      >
+        −
+      </button>
+      <button
+        type="button"
+        title="重置縮放比例"
+        onclick="resetZoom()"
+        class="w-11 h-10 flex items-center justify-center text-slate-600 hover:bg-sky-50 hover:text-sky-600 active:bg-sky-100 text-sm font-bold transition"
+      >
+        ↺
+      </button>
+      <div id="zoom-indicator" class="py-1 text-center text-[10px] font-bold text-slate-500 bg-slate-50 border-t border-slate-100">
+        100%
+      </div>
+    </div>
+
+    <!-- Zoomable & Pannable Vector Map Container (11.jpg Architecture) -->
+    <div id="map-zoom-container">
+      <div id="map-container" style="width: 560px;">
+        <div id="map-vector" onclick="if(event.target.id === 'map-vector') clearBoothHighlight()">
+          
+          <!-- Base SVG Architectural Layer (Aisles, Surrounding Roads, Entrances, Restrooms, Sub-booths) -->
+          <svg viewBox="0 0 1400 960" class="w-full h-full pointer-events-none block">
+            <!-- Outer Surrounding Road Labels -->
+            <text x="700" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">經貿一路（高鐵／台鐵側）</text>
+            <text x="22" y="480" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b" transform="rotate(-90 22 480)">經貿二路 105 巷（往 LaLaport / 中信園區）</text>
+            <text x="1378" y="480" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b" transform="rotate(90 1378 480)">南港路一段（往捷運南港展覽館站 1 號出口）</text>
+
+            <!-- Main Exhibition Hall Inner Wall -->
+            <rect x="44" y="38" width="1312" height="848" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+
+            <!-- Top Facilities Bar (Restrooms) -->
+            <g font-size="13" font-weight="700" fill="#475569">
+              <rect x="115" y="46" width="36" height="24" rx="5" fill="#e2e8f0" />
+              <text x="133" y="63" text-anchor="middle">🚻</text>
+
+              <rect x="615" y="46" width="36" height="24" rx="5" fill="#e2e8f0" />
+              <text x="633" y="63" text-anchor="middle">🚻</text>
+
+              <rect x="1225" y="46" width="36" height="24" rx="5" fill="#e2e8f0" />
+              <text x="1243" y="63" text-anchor="middle">🚻</text>
+            </g>
+
+            <!-- Indie House Internal Mini-Grid Lines (Top Left & Bottom Left) -->
+            <g stroke="#f472b6" stroke-width="0.8" fill="#ffffff" opacity="0.65">
+              <!-- Top Indie House Sub-grid -->
+              <rect x="78" y="305" width="22" height="90" rx="2" />
+              <rect x="108" y="305" width="42" height="90" rx="2" />
+              <rect x="158" y="325" width="68" height="28" rx="2" />
+              <rect x="158" y="362" width="68" height="32" rx="2" />
+              <!-- Bottom Indie House Sub-grid -->
+              <rect x="78" y="455" width="36" height="360" rx="2" />
+              <rect x="126" y="455" width="100" height="52" rx="2" />
+              <rect x="126" y="520" width="100" height="85" rx="2" />
+              <rect x="126" y="620" width="100" height="90" rx="2" />
+              <rect x="126" y="725" width="100" height="90" rx="2" />
+            </g>
+
+            <!-- Board Game Wonderland Internal Mini-Grid Lines (Bottom Right) -->
+            <g stroke="#f472b6" stroke-width="0.8" fill="#ffffff" opacity="0.65">
+              <rect x="1055" y="455" width="76" height="105" rx="2" />
+              <rect x="1140" y="455" width="38" height="105" rx="2" />
+              <rect x="1186" y="455" width="42" height="105" rx="2" />
+              <rect x="1055" y="572" width="76" height="72" rx="2" />
+              <rect x="1055" y="654" width="76" height="68" rx="2" />
+              <rect x="1055" y="734" width="115" height="80" rx="2" />
+              <rect x="1180" y="734" width="48" height="80" rx="2" />
+            </g>
+
+            <!-- Bottom Entrance Axis & Gate Labels (Aligned to 2026b2c_floor_plan_b.jpg) -->
+            <line x1="65" y1="868" x2="1335" y2="868" stroke="#1e3a8a" stroke-width="2" />
+            
+            <!-- Left Water & Restroom -->
+            <rect x="85" y="854" width="54" height="26" rx="6" fill="#e0f2fe" stroke="#7dd3fc" />
+            <text x="112" y="871" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">💧 飲水機</text>
+
+            <!-- L Zone Entrance -->
+            <rect x="275" y="852" width="110" height="30" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5" />
+            <text x="330" y="872" text-anchor="middle" font-size="13" font-weight="800" fill="#1e40af">⇅ L區入口</text>
+
+            <!-- Elevator 1 -->
+            <rect x="445" y="854" width="64" height="26" rx="6" fill="#f1f5f9" stroke="#94a3b8" />
+            <text x="477" y="871" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">🛗 電梯</text>
+
+            <!-- M Zone Entrance -->
+            <rect x="635" y="852" width="110" height="30" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5" />
+            <text x="690" y="872" text-anchor="middle" font-size="13" font-weight="800" fill="#1e40af">⇅ M區入口</text>
+
+            <!-- Elevator 2 -->
+            <rect x="805" y="854" width="64" height="26" rx="6" fill="#f1f5f9" stroke="#94a3b8" />
+            <text x="837" y="871" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">🛗 電梯</text>
+
+            <!-- N Zone Entrance -->
+            <rect x="985" y="852" width="110" height="30" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5" />
+            <text x="1040" y="872" text-anchor="middle" font-size="13" font-weight="800" fill="#1e40af">⇅ N區入口</text>
+
+            <!-- Medical & Right Water -->
+            <rect x="1145" y="854" width="66" height="26" rx="6" fill="#fee2e2" stroke="#fca5a5" />
+            <text x="1178" y="871" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">🏥 醫務室</text>
+
+            <rect x="1235" y="854" width="54" height="26" rx="6" fill="#e0f2fe" stroke="#7dd3fc" />
+            <text x="1262" y="871" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">💧 飲水機</text>
+
+            <!-- Outer Bottom Hall Services & Road -->
+            <g font-size="11.5" font-weight="700" fill="#334155">
+              <rect x="385" y="902" width="115" height="26" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+              <text x="442" y="919" text-anchor="middle">ℹ️ M2大會服務台</text>
+
+              <rect x="530" y="902" width="115" height="26" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+              <text x="587" y="919" text-anchor="middle">ℹ️ M1大會服務台</text>
+
+              <rect x="1135" y="902" width="72" height="26" rx="6" fill="#fef3c7" stroke="#fcd34d" />
+              <text x="1171" y="919" text-anchor="middle">🏧 ATM</text>
+
+              <text x="700" y="948" text-anchor="middle" font-size="13" font-weight="800" fill="#0369a1">
+                經貿二路（往南港展覽館2館 / 捷運南港展覽館站 1 號出口）
+              </text>
+            </g>
+          </svg>
+
+          <!-- Percentage-Positioned Booth Layer (.vb blocks) -->
+          <div id="booths-layer" class="absolute inset-0"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Floating Booth Detail Card (Appears when clicking any booth) -->
+    <div id="booth-detail-card" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-md max-h-[45dvh] overflow-y-auto bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="card-booth-id" class="px-2 py-0.5 rounded-md bg-slate-800 text-white text-xs font-bold">N814</span>
+            <span id="card-booth-cat" class="px-2 py-0.5 rounded-md text-xs font-bold text-slate-700" style="background-color: #CFF3FF;">遊戲區</span>
+          </div>
+          <h3 id="card-booth-name" class="text-base font-bold text-slate-900 mt-1">任天堂 Nintendo</h3>
+        </div>
+        <button
+          type="button"
+          onclick="clearBoothHighlight()"
+          class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-xs font-bold"
+        >
+          ✕
+        </button>
+      </div>
+      <p id="card-booth-desc" class="mt-2 text-xs text-slate-600 leading-relaxed"></p>
+      <div class="mt-3 flex items-center gap-2">
+        <button
+          id="card-fav-btn"
+          type="button"
+          onclick="toggleCardFavorite()"
+          class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-pink-50 text-xs font-bold text-slate-700 flex items-center gap-1 transition"
+        >
+          <span id="card-fav-heart">♡</span>
+          <span id="card-fav-text">收藏</span>
+        </button>
+        <a
+          id="card-scan-link"
+          href="scanner.html"
+          class="flex-1 py-2 px-3 rounded-xl bg-[#0132CD] hover:bg-[#0029AB] text-white text-xs font-bold text-center transition"
+        >
+          掃碼取號
+        </a>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // 1. BOOTH DATA MAPPED TO 2026b2c_floor_plan_b.jpg (Percentage Coords)
+    // Palette:
+    //   game:          #CFF3FF (遊戲區)
+    //   hardware:      #F7FFDB (電競品牌)
+    //   entertainment: #FFE8F7 (娛樂周邊)
+    //   activity:      #FFE8F7 (大會活動 / 特色專區)
+    // =====================================================================
+    const CATEGORY_STYLES = {
+      game: { label: '遊戲區', bg: '#CFF3FF', border: '#7dd3fc' },
+      hardware: { label: '電競品牌', bg: '#F7FFDB', border: '#bef264' },
+      entertainment: { label: '娛樂周邊', bg: '#FFE8F7', border: '#f9a8d4' },
+      activity: { label: '大會活動 / 專區', bg: '#FFE9C7', border: '#fcd34d' }
+    };
+
+    const BOOTHS = [
+      // --- TOP ROW (L, M, N) ---
+      { id: 'L1309P', name: '玩家活動區', cat: 'activity', left: 16.5, top: 8.2, width: 7.5, height: 6.2, desc: '大會官方玩家互動與任務兌換專區。' },
+      { id: 'L1108', name: '絕區零', cat: 'game', left: 16.5, top: 15.6, width: 7.5, height: 8.2, desc: 'HoYoverse 熱門動作遊戲《絕區零》實機試玩與舞台活動。' },
+
+      { id: 'L1317P', name: 'TGS 官方商店', cat: 'activity', left: 26.5, top: 8.2, width: 7.2, height: 6.2, desc: '販售 2026 台北國際電玩展限定官方紀念商品與周邊。' },
+      { id: 'L1217', name: 'RESIDENT EVIL', cat: 'game', left: 26.5, top: 15.6, width: 7.2, height: 5.2, desc: '《惡靈古堡》系列主題展示與試玩區。' },
+      { id: 'L1117P', name: '伊瑟', cat: 'game', left: 26.5, top: 22.0, width: 7.2, height: 4.5, desc: '次世代策略 RPG《伊瑟》主題展區。' },
+
+      // Entertainment Mini Cluster (Left-Center)
+      { id: 'L1127', name: '赫綵設計', cat: 'entertainment', left: 34.4, top: 21.0, width: 3.2, height: 5.5, desc: '赫綵設計學院遊戲美術與設計展示區。' },
+      { id: 'L1131', name: 'Red Bull', cat: 'activity', left: 37.9, top: 21.0, width: 3.0, height: 5.5, desc: 'Red Bull 能量補給站與電競互動體驗。' },
+      { id: 'M1105', name: '智冠科技', cat: 'entertainment', left: 41.5, top: 21.0, width: 3.4, height: 5.5, desc: '智冠科技數位娛樂與遊戲音樂展示區。' },
+
+      // TGS STAGE & Koei Tecmo
+      { id: 'M1203P', name: 'TGS STAGE 大會主舞台', cat: 'activity', left: 45.6, top: 8.2, width: 14.5, height: 11.2, desc: '大會官方主舞台，舉辦電競決賽、實況主見面會與新作發表。' },
+      { id: 'M1111', name: '光榮特庫摩 KT', cat: 'game', left: 53.5, top: 21.0, width: 6.6, height: 5.5, desc: '臺灣光榮特庫摩，展出《仁王 3》等動作大作試玩。' },
+
+      // Top-Right M/N Cluster
+      { id: 'M1320', name: '封神任務', cat: 'activity', left: 62.5, top: 8.2, width: 5.2, height: 4.0, desc: '大會聯動集章與封神任務活動區。' },
+      { id: 'M1219', name: 'PlayStation by Acer', cat: 'hardware', left: 62.5, top: 13.5, width: 5.6, height: 6.2, desc: 'PlayStation 主機試玩、PS5 Pro 體驗與現場挑戰賽。' },
+      { id: 'M1229P', name: 'Twitch X TGS', cat: 'activity', left: 68.8, top: 13.5, width: 3.4, height: 6.2, desc: 'Twitch 實況主直播室與創作者互動舞台。' },
+      { id: 'M1235', name: '巨匠電腦', cat: 'entertainment', left: 72.8, top: 13.5, width: 3.5, height: 6.2, desc: '巨匠電腦遊戲設計課程與數位創作展示。' },
+
+      { id: 'M1020', name: '三井 3C', cat: 'hardware', left: 62.5, top: 21.2, width: 6.6, height: 7.2, desc: '三井 3C 電競筆電、螢幕與周邊硬體展售區。' },
+      { id: 'M1132', name: 'Brook / 聯成', cat: 'entertainment', left: 69.8, top: 21.2, width: 6.5, height: 7.2, desc: '含 Brook Gaming 轉接器與聯成電腦數位娛樂展區。' },
+
+      { id: 'N1302', name: 'BeePro 格鬥聚', cat: 'activity', left: 77.8, top: 8.2, width: 7.2, height: 4.0, desc: '格鬥遊戲社群對戰與表演賽專區。' },
+      { id: 'N1205P', name: '羅技電競專區', cat: 'hardware', left: 77.8, top: 13.5, width: 7.2, height: 7.2, desc: 'Logitech G 頂級電競滑鼠、鍵盤、方向盤模擬器體驗。' },
+      { id: 'N1005P', name: 'Nintendo Switch 2 銷售區', cat: 'hardware', left: 77.8, top: 21.6, width: 7.2, height: 7.2, desc: 'Nintendo Switch 2 主機與遊戲軟體現場銷售專區。' },
+
+      // --- NINTENDO MEGA BOOTH (Right Top) ---
+      { id: 'N814', name: '任天堂 Nintendo', cat: 'game', left: 86.2, top: 8.2, width: 13.5, height: 34.0, desc: '全場最大規模展區！提供超過百台試玩機台與瑪利歐主題展示。' },
+
+      // --- INDIE HOUSE (Left Top & Bottom) ---
+      { id: 'IND-TOP', name: '獨立遊戲專區 Indie House', cat: 'activity', left: 5.2, top: 28.0, width: 11.8, height: 14.2, desc: 'Indie House 獨立遊戲專區（北側區），包含 Indie Game Stage 舞台與學生遊戲展區。' },
+      { id: 'IND-BTM', name: '獨立遊戲專區 Indie House', cat: 'activity', left: 5.2, top: 44.5, width: 11.8, height: 40.5, desc: 'Indie House 獨立遊戲專區（主展區），匯聚全球超過百組獨立遊戲開發團隊試玩。' },
+
+      // --- MIDDLE ROW (L, M, N) ---
+      { id: 'L518', name: '藍色星原：旅謠', cat: 'game', left: 19.8, top: 30.2, width: 9.2, height: 11.8, desc: '星寵結伴幻想大世界 RPG《藍色星原：旅謠》主題展區。' },
+      { id: 'M802', name: 'NIKKE 勝利女神', cat: 'game', left: 30.0, top: 30.2, width: 3.8, height: 11.8, desc: '《勝利女神：妮姬》主題造景與互動拍照區。' },
+      { id: 'M808', name: '寒霜啟示錄 Kingshot', cat: 'game', left: 35.2, top: 30.2, width: 9.8, height: 11.8, desc: '冰雪生存策略手遊《寒霜啟示錄》大型主題展位。' },
+
+      { id: 'M820', name: '雲豹娛樂', cat: 'game', left: 62.5, top: 30.2, width: 8.4, height: 11.8, desc: '雲豹娛樂帶來《空之軌跡 the 1st》等日系 RPG 試玩與舞台活動。' },
+      { id: 'M534', name: 'GSE 亞洲遊戲娛樂', cat: 'game', left: 71.8, top: 30.2, width: 5.2, height: 11.8, desc: 'Game Source Entertainment 主機遊戲試玩與發行展示。' },
+      { id: 'N506', name: '心動網絡', cat: 'game', left: 77.8, top: 30.2, width: 7.2, height: 11.8, desc: '心動網絡旗下新作實機試玩與周邊贈品活動。' },
+
+      // --- LOWER-MIDDLE & BOTTOM ROW (L, M, N) ---
+      { id: 'L517', name: '傑仕登 JUSTDAN', cat: 'game', left: 19.8, top: 44.5, width: 14.0, height: 18.0, desc: '傑仕登大型綜合展區，展出多款卡普空與日系未上市大作試玩。' },
+      { id: 'L317P', name: 'STAR SAVIOR', cat: 'game', left: 19.8, top: 64.2, width: 6.4, height: 8.8, desc: '《STAR SAVIOR》主題展示與現場試玩。' },
+      { id: 'L308', name: '東京電玩展 TGS', cat: 'game', left: 27.0, top: 64.2, width: 4.2, height: 5.2, desc: 'TOKYO GAME SHOW 官方交流攤位。' },
+      { id: 'L110', name: '棕色塵埃 2', cat: 'game', left: 19.8, top: 74.5, width: 11.4, height: 10.5, desc: 'NEOWIZ《棕色塵埃 2》大型實景造景與人氣 Coser 見面會。' },
+      { id: 'M302', name: 'PinCool / 遊戲展區', cat: 'game', left: 32.0, top: 64.2, width: 2.8, height: 20.8, desc: 'PinCool 與日系精品遊戲聯合試玩攤位。' },
+
+      { id: 'M607', name: 'SIALIA GAMES', cat: 'game', left: 35.8, top: 44.5, width: 9.2, height: 16.0, desc: 'SIALIA GAMES 旗下多款新作展示與體驗區。' },
+      { id: 'M108', name: 'HAOPLAY 明日方舟：終末地', cat: 'game', left: 35.8, top: 62.0, width: 9.2, height: 23.0, desc: '《明日方舟：終末地》大型工業風造景、實機試玩與周邊發放。' },
+
+      { id: 'M520', name: '台灣萬代南夢宮娛樂', cat: 'game', left: 62.5, top: 44.5, width: 14.5, height: 16.0, desc: '展出《艾爾登法環 褪色者版》、《噬血代碼 II》等重點大作試玩。' },
+      { id: 'M419', name: 'Cygames', cat: 'game', left: 62.5, top: 62.0, width: 6.4, height: 7.2, desc: '《闇影詩章：Worlds Beyond》與《碧藍幻想》系列對戰試玩。' },
+      { id: 'M319', name: '三國誅將錄', cat: 'game', left: 62.5, top: 70.2, width: 6.4, height: 7.2, desc: '動作手遊《三國誅將錄》挑戰試玩區。' },
+      { id: 'M120', name: 'Fate/Grand Order', cat: 'game', left: 62.5, top: 78.4, width: 6.4, height: 6.6, desc: '《FGO》繁中版主題打卡與互動任務區。' },
+
+      { id: 'M320', name: 'MOZA 賽車模擬器', cat: 'hardware', left: 69.8, top: 65.5, width: 3.4, height: 5.5, desc: 'MOZA Racing 直驅賽車模擬器駕駛體驗。' },
+      { id: 'M336', name: 'HORI 電競周邊', cat: 'hardware', left: 73.6, top: 65.5, width: 3.4, height: 5.5, desc: 'HORI 格鬥搖桿、賽車方向盤與主機配件展售。' },
+      { id: 'M126', name: 'SanDisk 儲存專區', cat: 'hardware', left: 73.6, top: 75.5, width: 3.4, height: 9.5, desc: 'SanDisk 電競高速 SSD 與記憶卡特惠專區。' },
+
+      { id: 'N602P', name: '鳴潮 Wuthering Waves', cat: 'game', left: 77.8, top: 44.5, width: 7.2, height: 14.0, desc: '《鳴潮》大型角色立繪牆、實機挑戰與 Coser 互動區。' },
+      { id: 'N405', name: '塵白禁域', cat: 'game', left: 77.8, top: 60.0, width: 7.2, height: 6.5, desc: '3D 射擊 RPG《塵白禁域》實機體驗與任務贈禮。' },
+      { id: 'N305P', name: '強棒出擊', cat: 'game', left: 77.8, top: 67.8, width: 7.2, height: 7.5, desc: '棒球競技手遊《強棒出擊》全壘打挑戰賽。' },
+      { id: 'N106', name: '格雷維蒂互動 GRAVITY', cat: 'game', left: 77.8, top: 76.5, width: 7.2, height: 8.5, desc: '《RO 仙境傳說》系列新作與波利主題互動區。' },
+
+      // --- BOARD GAME WONDERLAND (Right Bottom) ---
+      { id: 'BG-MAIN', name: '桌遊樂園（寶可夢卡牌 N613P / Lorcana）', cat: 'activity', left: 86.2, top: 44.5, width: 13.5, height: 40.5, desc: '集結 31 家桌遊與集換式卡牌品牌（寶可夢 TCG、Disney Lorcana、Magic 等），提供新手教學與試玩對戰。' }
+    ];
+
+    // =====================================================================
+    // 2. STATE & ZOOM / PAN ENGINE (11.jpg Architecture)
+    // =====================================================================
+    const state = {
+      scale: 1,
+      baseWidth: 560,
+      activeCategory: null,
+      searchQuery: '',
+      selectedBoothId: null
+    };
+
+    const zoomContainer = document.getElementById('map-zoom-container');
+    const mapContainer = document.getElementById('map-container');
+    const boothsLayer = document.getElementById('booths-layer');
+
+    const FAV_KEY = 'smartqpass_v1_favorites';
+
+    function getFavIds() {
+      try {
+        const raw = localStorage.getItem(FAV_KEY);
+        return raw ? JSON.parse(raw) : ['N814', 'BG-MAIN'];
+      } catch {
+        return ['N814', 'BG-MAIN'];
+      }
+    }
+
+    function updateCardFavoriteUI(boothId) {
+      const isFav = getFavIds().includes(boothId);
+      const heart = document.getElementById('card-fav-heart');
+      const text = document.getElementById('card-fav-text');
+      const btn = document.getElementById('card-fav-btn');
+      if (!heart || !text || !btn) return;
+      heart.textContent = isFav ? '♥' : '♡';
+      heart.style.color = isFav ? '#FF719B' : '#64748b';
+      text.textContent = isFav ? '已收藏' : '收藏';
+      btn.className = isFav
+        ? 'px-3 py-2 rounded-xl border border-pink-300 bg-pink-50 text-xs font-bold text-[#FF719B] flex items-center gap-1 transition'
+        : 'px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-pink-50 text-xs font-bold text-slate-700 flex items-center gap-1 transition';
+    }
+
+    function toggleCardFavorite() {
+      if (!state.selectedBoothId) return;
+      const favs = getFavIds();
+      const exists = favs.includes(state.selectedBoothId);
+      const next = exists
+        ? favs.filter(id => id !== state.selectedBoothId)
+        : [...favs, state.selectedBoothId];
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(next));
+      } catch {}
+      updateCardFavoriteUI(state.selectedBoothId);
+    }
+
+    function updateResponsiveMapSize() {
+      if (!zoomContainer) return;
+      const isLandscape = window.matchMedia('(orientation: landscape)').matches;
+      const availW = Math.max(280, zoomContainer.clientWidth - 32);
+      const availH = Math.max(240, zoomContainer.clientHeight - 32);
+
+      if (isLandscape && window.innerHeight <= 560) {
+        // 手機橫放：依可視高度等比例計算地圖寬度，不超出橫向可視範圍
+        const fitByHeight = Math.round(availH * (1400 / 960));
+        state.baseWidth = Math.max(320, Math.min(availW, fitByHeight));
+      } else {
+        // 手機直放或桌面預覽：依容器寬度自適應顯示完整正向平面圖
+        state.baseWidth = Math.max(320, availW);
+      }
+      applyZoom();
+    }
+
+    function init() {
+      updateResponsiveMapSize();
+      renderBooths();
+      setupDragToPan();
+
+      window.addEventListener('resize', updateResponsiveMapSize);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(updateResponsiveMapSize, 120);
+      });
+
+      // Auto-focus booth if ?booth=<id> is provided
+      const params = new URLSearchParams(window.location.search);
+      const targetBooth = params.get('booth');
+      if (targetBooth) {
+        focusBoothFromParam(targetBooth);
+      }
+    }
+
+    function focusBoothFromParam(boothId) {
+      const upper = String(boothId).trim().toUpperCase();
+      const found = BOOTHS.find(b => b.id.toUpperCase() === upper);
+      if (!found) return;
+      if (state.scale < 1.35) {
+        state.scale = 1.35;
+        applyZoom();
+      }
+      boothTap(found.id);
+      setTimeout(() => {
+        const el = document.querySelector(`.vb[data-code="${found.id}"]`);
+        if (el && zoomContainer) {
+          const zRect = zoomContainer.getBoundingClientRect();
+          const bRect = el.getBoundingClientRect();
+          const targetLeft = zoomContainer.scrollLeft + (bRect.left - zRect.left) + bRect.width / 2 - zoomContainer.clientWidth / 2;
+          const targetTop = zoomContainer.scrollTop + (bRect.top - zRect.top) + bRect.height / 2 - zoomContainer.clientHeight / 2;
+          zoomContainer.scrollTo({
+            left: Math.max(0, targetLeft),
+            top: Math.max(0, targetTop),
+            behavior: 'smooth'
+          });
+        }
+      }, 100);
+    }
+
+    // Render all percentage-positioned .vb booth elements
+    function renderBooths() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      boothsLayer.innerHTML = BOOTHS.map(b => {
+        const style = CATEGORY_STYLES[b.cat];
+        const isSelected = state.selectedBoothId === b.id;
+
+        // Filter check
+        let isMatch = true;
+        if (state.activeCategory && b.cat !== state.activeCategory) {
+          isMatch = false;
+        }
+        if (q && !(b.name.toLowerCase().includes(q) || b.id.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q))) {
+          isMatch = false;
+        }
+
+        // Dynamic font size based on booth dimensions
+        const isLarge = b.width >= 9 || b.height >= 12;
+        const isTiny = b.width <= 4 || b.height <= 5;
+        const titleSize = isLarge ? 'text-[13px]' : isTiny ? 'text-[9.5px]' : 'text-[11px]';
+        const codeSize = isTiny ? 'text-[8.5px]' : 'text-[10px]';
+
+        return `
+          <div
+            class="vb ${!isMatch ? 'dimmed' : ''} ${isSelected ? 'selected-booth' : ''}"
+            data-code="${b.id}"
+            style="
+              left: ${b.left}%;
+              top: ${b.top}%;
+              width: ${b.width}%;
+              height: ${b.height}%;
+              background-color: ${style.bg};
+              border-color: ${style.border};
+            "
+            onclick="boothTap('${b.id}')"
+          >
+            <span class="${codeSize} font-bold text-slate-500 leading-none mb-0.5 pointer-events-none">${b.id}</span>
+            <span class="${titleSize} font-extrabold text-slate-800 leading-tight line-clamp-2 pointer-events-none">${b.name}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Zoom Controls (+ / - / Reset)
+    function zoomMap(delta) {
+      state.scale = Math.min(3.0, Math.max(0.55, +(state.scale + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function resetZoom() {
+      state.scale = 1;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      const targetWidth = Math.round(state.baseWidth * state.scale);
+      mapContainer.style.width = `${targetWidth}px`;
+      document.getElementById('zoom-indicator').textContent = `${Math.round(state.scale * 100)}%`;
+    }
+
+    // Category Legend Dropdown Toggle
+    function toggleLegendDropdown() {
+      const list = document.getElementById('legend-list');
+      const btn = document.getElementById('legend-toggle-btn');
+      const chevron = document.getElementById('legend-chevron');
+      if (!list || !btn) return;
+      const isHidden = list.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      if (chevron) {
+        chevron.style.transform = isHidden ? '' : 'rotate(180deg)';
+      }
+    }
+
+    // Category Legend Filter
+    function toggleCategory(cat) {
+      state.activeCategory = state.activeCategory === cat ? null : cat;
+      document.querySelectorAll('.legend-btn').forEach(btn => {
+        if (btn.dataset.cat === state.activeCategory) {
+          btn.classList.add('ring-2', 'ring-sky-500', 'bg-sky-50/70');
+        } else {
+          btn.classList.remove('ring-2', 'ring-sky-500', 'bg-sky-50/70');
+        }
+      });
+      renderBooths();
+    }
+
+    // Search Filter
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('clear-search');
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderBooths();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+    }
+
+    function resetAllFilters() {
+      state.activeCategory = null;
+      document.querySelectorAll('.legend-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-sky-500', 'bg-sky-50/70');
+      });
+      clearSearch();
+      clearBoothHighlight();
+    }
+
+    // Booth Click Handler (Matching boothTap() in 11.jpg)
+    function boothTap(boothId) {
+      const booth = BOOTHS.find(b => b.id === boothId);
+      if (!booth) return;
+
+      state.selectedBoothId = boothId;
+      renderBooths();
+
+      const style = CATEGORY_STYLES[booth.cat];
+      document.getElementById('card-booth-id').textContent = booth.id;
+      const catBadge = document.getElementById('card-booth-cat');
+      catBadge.textContent = style.label;
+      catBadge.style.backgroundColor = style.bg;
+
+      document.getElementById('card-booth-name').textContent = booth.name;
+      document.getElementById('card-booth-desc').textContent = booth.desc;
+      document.getElementById('card-scan-link').href = `scanner.html?booth=${encodeURIComponent(booth.id)}`;
+      updateCardFavoriteUI(booth.id);
+      document.getElementById('booth-detail-card').classList.remove('hidden');
+    }
+
+    function clearBoothHighlight() {
+      state.selectedBoothId = null;
+      document.getElementById('booth-detail-card').classList.add('hidden');
+      renderBooths();
+    }
+
+    // Drag-to-pan support for desktop mouse
+    function setupDragToPan() {
+      let isDown = false;
+      let startX, startY, scrollLeft, scrollTop;
+
+      zoomContainer.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.vb')) return;
+        isDown = true;
+        startX = e.pageX - zoomContainer.offsetLeft;
+        startY = e.pageY - zoomContainer.offsetTop;
+        scrollLeft = zoomContainer.scrollLeft;
+        scrollTop = zoomContainer.scrollTop;
+      });
+
+      zoomContainer.addEventListener('mouseleave', () => { isDown = false; });
+      zoomContainer.addEventListener('mouseup', () => { isDown = false; });
+
+      zoomContainer.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - zoomContainer.offsetLeft;
+        const y = e.pageY - zoomContainer.offsetTop;
+        zoomContainer.scrollLeft = scrollLeft - (x - startX);
+        zoomContainer.scrollTop = scrollTop - (y - startY);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+  <script type="module">
+    import { applyResponsiveShellStyles } from './js/ui-shell.js';
+    applyResponsiveShellStyles();
+  </script>
+</body>
+</html>
