@@ -118,48 +118,75 @@
   <div class="smartq-phone-frame relative w-full max-w-[440px] mx-auto h-[100dvh] bg-white min-[441px]:shadow-[0_24px_64px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col">
 
   <!-- Top Minimal Toolbar -->
-  <header class="h-14 px-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
-    <div class="flex items-center gap-2.5 min-w-0">
+  <header class="h-14 px-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-1.5 shrink-0 z-30 shadow-2xs">
+    <div class="flex items-center gap-1.5 min-w-0 flex-1">
       <button
         type="button"
         onclick="if (history.length > 1) { history.back(); } else { window.location.href = 'index.html'; }"
         aria-label="返回上一頁"
-        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 transition"
+        class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 transition whitespace-nowrap"
       >
         ← 返回
       </button>
-      <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold text-sm tracking-wide shrink-0">4F 玩家區</span>
-      <h1 class="text-sm md:text-lg font-bold text-slate-800 truncate">2026 台北國際電玩展</h1>
+      <span class="px-2 py-1 rounded-lg bg-sky-600 text-white font-bold text-xs tracking-wide shrink-0 whitespace-nowrap">4F 玩家區</span>
+      <h1 class="text-xs sm:text-sm font-bold text-slate-800 truncate min-w-0">2026 台北國際電玩展</h1>
     </div>
 
-    <!-- Search Filter Input -->
-    <div class="flex items-center gap-2">
-      <div class="relative hidden sm:block">
-        <input
-          id="search-input"
-          type="text"
-          placeholder="搜尋攤位名稱或編號（如：任天堂、N814）"
-          oninput="handleSearch(this.value)"
-          class="w-64 pl-3.5 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white"
-        />
-        <button
-          id="clear-search"
-          type="button"
-          onclick="clearSearch()"
-          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
-        >
-          ✕
-        </button>
-      </div>
+    <!-- Header Right: 未輸入時顯示精簡搜尋觸發器 + 顯示全部（flex 不重疊） -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button
+        id="header-search-trigger"
+        type="button"
+        onclick="openSearchBar()"
+        aria-label="搜尋攤位"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-500 text-xs font-medium shrink-0 transition cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <span>搜尋</span>
+      </button>
       <button
         type="button"
         onclick="resetAllFilters()"
-        class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs md:text-sm font-semibold transition"
+        class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0 transition whitespace-nowrap"
       >
         顯示全部
       </button>
     </div>
   </header>
+
+  <!-- Expanded Search Bar Row (點擊搜尋或輸入時動態出現於 <header> 下方，完整寬度不遮擋標題) -->
+  <div id="expanded-search-bar" class="hidden px-3 py-2 bg-white border-b border-slate-200 flex items-center gap-2 shrink-0 z-20 shadow-2xs">
+    <div class="relative flex-1 min-w-0">
+      <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+      </svg>
+      <input
+        id="search-input"
+        type="text"
+        placeholder="搜尋攤位名稱或編號（如：任天堂、N814）"
+        oninput="handleSearch(this.value)"
+        onblur="handleSearchBlur()"
+        class="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white"
+      />
+      <button
+        id="clear-search"
+        type="button"
+        onclick="clearSearch()"
+        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+      >
+        ✕
+      </button>
+    </div>
+    <button
+      type="button"
+      onclick="closeSearchBar(true)"
+      class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold shrink-0 transition"
+    >
+      收合
+    </button>
+  </div>
 
   <!-- Main Interactive Map Viewport -->
   <div class="relative flex-1 overflow-hidden">
@@ -709,12 +736,43 @@
       renderBooths();
     }
 
-    // Search Filter
+    // Search Bar Expand / Collapse & Filter
+    function openSearchBar() {
+      const bar = document.getElementById('expanded-search-bar');
+      const trigger = document.getElementById('header-search-trigger');
+      const input = document.getElementById('search-input');
+      if (bar) bar.classList.remove('hidden');
+      if (trigger) trigger.classList.add('hidden');
+      if (input) setTimeout(() => input.focus(), 20);
+    }
+
+    function closeSearchBar(clearText = false) {
+      const bar = document.getElementById('expanded-search-bar');
+      const trigger = document.getElementById('header-search-trigger');
+      const input = document.getElementById('search-input');
+      if (clearText && input) {
+        input.value = '';
+        handleSearch('');
+      }
+      if (!input || input.value.trim().length === 0) {
+        if (bar) bar.classList.add('hidden');
+        if (trigger) trigger.classList.remove('hidden');
+      }
+    }
+
+    function handleSearchBlur() {
+      const input = document.getElementById('search-input');
+      if (input && input.value.trim().length === 0) {
+        setTimeout(() => closeSearchBar(false), 120);
+      }
+    }
+
     function handleSearch(val) {
       state.searchQuery = val;
       const clearBtn = document.getElementById('clear-search');
       if (val.trim().length > 0) {
         clearBtn.classList.remove('hidden');
+        openSearchBar();
       } else {
         clearBtn.classList.add('hidden');
       }
@@ -725,6 +783,7 @@
       const input = document.getElementById('search-input');
       input.value = '';
       handleSearch('');
+      closeSearchBar(false);
     }
 
     function resetAllFilters() {
