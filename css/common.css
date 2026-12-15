@@ -1,7 +1,7 @@
 /* SmartQPass 全站共用 Mobile-First 基礎樣式（適用全 13 頁） */
 
 :root {
-  --smartq-phone-width: 390px;
+  --smartq-phone-width: 440px;
   --smartq-safe-top: max(16px, env(safe-area-inset-top, 0px));
   --smartq-safe-bottom: max(16px, env(safe-area-inset-bottom, 0px));
 }
@@ -37,7 +37,10 @@ body {
 /* 2. 高度與瀏覽器工具列安全區（支援 LINE / 內建瀏覽器 / iOS 動態島與手勢列） */
 .smartq-phone-frame > header.sticky,
 .smartq-phone-frame > header.fixed,
-.smartq-safe-top {
+.smartq-safe-top,
+body.page-ai-choose header,
+body.page-ai-map header {
+  /* 自動偵測裝置頂部安全距離：有動態島的 iPhone 會自動撐開約 54px~59px，412px Android 則依實際狀態列高度調整 */
   padding-top: max(16px, env(safe-area-inset-top, 0px));
 }
 
@@ -119,7 +122,7 @@ body {
 }
 
 /* 5. 響應式斷點微調 */
-/* 視窗寬度超過 440px 時外背景為深灰 (#333)，主容器預設維持 390px 置中並套用 390px 精簡排版 */
+/* 視窗寬度超過 440px 時外背景為深灰 (#333)，主容器預設維持 440px 置中 */
 @media (min-width: 441px) {
   body {
     background-color: #333 !important;
@@ -127,16 +130,11 @@ body {
 
   .smartq-phone-frame,
   #app-shell {
-    width: 390px;
-    max-width: 390px !important;
+    width: 440px;
+    max-width: 440px !important;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
     border-left: none;
     border-right: none;
-  }
-
-  body.page-ai-choose .smartq-phone-frame,
-  body.page-ai-map .smartq-phone-frame {
-    padding-top: max(70px, calc(16px + env(safe-area-inset-top, 0px)));
   }
 
   #app-tabbar {
@@ -235,11 +233,6 @@ body {
 
 /* 440px 斷點 */
 @media (max-width: 440px) {
-  body.page-ai-choose .smartq-phone-frame,
-  body.page-ai-map .smartq-phone-frame {
-    padding-top: max(70px, calc(16px + env(safe-area-inset-top, 0px)));
-  }
-
   .smartq-phone-frame > header button > span[data-design-text-token="title-md"] {
     font-size: 16px !important;
   }
@@ -280,10 +273,6 @@ body {
 
 /* 窄螢幕 (391px 以下) */
 @media (max-width: 391px) {
-  body.page-ai-choose .smartq-phone-frame,
-  body.page-ai-map .smartq-phone-frame {
-    padding-top: 0 !important;
-  }
   .smartq-phone-frame.px-page-margin,
   .smartq-phone-frame > header,
   .smartq-phone-frame > main {
