@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
@@ -11,109 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
 
-  <style>
-    body {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background-color: #f1f2f1;
-      overflow: hidden;
-      user-select: none;
-    }
-
-    /* Reference 11.jpg map-zoom-container architecture */
-    #map-zoom-container {
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      background-color: #f1f2f1;
-      cursor: grab;
-      display: flex;
-      padding: 24px;
-    }
-
-    #map-zoom-container:active {
-      cursor: grabbing;
-    }
-
-    #map-container {
-      position: relative;
-      margin: auto;
-      aspect-ratio: 1400 / 960;
-      flex-shrink: 0;
-      transform-origin: center center;
-      transition: width 0.18s ease-out, height 0.18s ease-out;
-    }
-
-    /* 逆時針轉回 90 度（0deg 正向顯示：1400x960 橫向展區原圖） */
-    #map-vector {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
-      border: 3px solid #2b6cb0;
-    }
-
-    /* 手機橫放時自適應滿版寬高 */
-    @media (orientation: landscape) and (max-height: 560px) {
-      .smartq-phone-frame {
-        max-width: 100% !important;
-        width: 100% !important;
-        height: 100dvh !important;
-        min-height: 100dvh !important;
-        border-left: none !important;
-        border-right: none !important;
-      }
-      #map-zoom-container {
-        padding: 12px;
-      }
-    }
-
-    /* Booth block styling (.vb from 11.jpg reference) */
-    .vb {
-      position: absolute;
-      border-radius: 6px;
-      border: 1.2px solid rgba(15, 23, 42, 0.16);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2px;
-      cursor: pointer;
-      transition: filter 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
-      overflow: hidden;
-    }
-
-    .vb:hover {
-      filter: brightness(0.96);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-      z-index: 25;
-    }
-
-    .vb.dimmed {
-      opacity: 0.28;
-    }
-
-    .vb.selected-booth {
-      outline: 2.5px solid #1d4ed8;
-      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
-      z-index: 30;
-    }
-
-    /* Custom subtle scrollbars */
-    #map-zoom-container::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    #map-zoom-container::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.5);
-      border-radius: 9999px;
-    }
-  </style>
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/common.css">
 </head>
-<body class="bg-[#f3f3f3] antialiased">
+<body class="page-ai-map bg-[#f3f3f3] antialiased">
   <!-- Mobile-First App Shell (跟隨 index.html 寬度 max-w-[440px] 與高度 min-h-[max(884px,100dvh)]) -->
   <div class="smartq-phone-frame relative w-full max-w-[440px] mx-auto h-[100dvh] bg-white min-[441px]:shadow-[0_24px_64px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col">
 
@@ -597,11 +498,11 @@
 
       if (isLandscape && window.innerHeight <= 560) {
         // 手機橫放：依可視高度等比例計算地圖寬度，不超出橫向可視範圍
-        const fitByHeight = Math.round(availH * (1400 / 960));
-        state.baseWidth = Math.max(320, Math.min(availW, fitByHeight));
+        const fitByHeight = Math.round(availH * (960 / 1400));
+        state.baseWidth = Math.max(280, Math.min(availW, fitByHeight));
       } else {
-        // 手機直放或桌面預覽：依容器寬度自適應顯示完整正向平面圖
-        state.baseWidth = Math.max(320, availW);
+        // 手機直放或桌面預覽：依容器寬度自適應顯示順時針轉 90 度後的直式平面圖
+        state.baseWidth = Math.max(280, availW);
       }
       applyZoom();
     }
@@ -686,8 +587,10 @@
             "
             onclick="boothTap('${b.id}')"
           >
-            <span class="${codeSize} font-bold text-slate-500 leading-none mb-0.5 pointer-events-none">${b.id}</span>
-            <span class="${titleSize} font-extrabold text-slate-800 leading-tight line-clamp-2 pointer-events-none">${b.name}</span>
+            <div class="vb-label">
+              <span class="${codeSize} font-bold text-slate-500 leading-none mb-0.5 pointer-events-none">${b.id}</span>
+              <span class="${titleSize} font-extrabold text-slate-800 leading-tight line-clamp-2 pointer-events-none">${b.name}</span>
+            </div>
           </div>
         `;
       }).join('');

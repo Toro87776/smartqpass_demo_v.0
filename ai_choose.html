@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
@@ -11,154 +11,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
 
-  <style>
-    body {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background-color: #eef4fb;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Hide scrollbar for clean mobile app appearance */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Soft slide-up transition for bottom drawer */
-    .drawer-transition {
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-    }
-
-    /* Mobile-first: <=760px mobile layout, >760px white background centered */
-    @media (min-width: 761px) {
-      body {
-        background-color: #ffffff !important;
-      }
-    }
-
-    /* Embedded 1213_map_svg.html Vector Map Styles (Rotated 90deg CW for Portrait Mobile) */
-    #map-zoom-container {
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      background-color: #f1f2f1;
-      cursor: grab;
-      display: flex;
-      padding: 10px;
-      touch-action: pan-x pan-y;
-      -webkit-overflow-scrolling: touch;
-    }
-    #map-zoom-container:active,
-    #map-zoom-container.space-panning {
-      cursor: grabbing !important;
-    }
-    #map-zoom-container.space-pan-mode {
-      cursor: grab !important;
-    }
-    #map-zoom-container.space-pan-mode .vb {
-      cursor: grab !important;
-      pointer-events: none;
-    }
-    #map-zoom-container.space-panning .vb {
-      cursor: grabbing !important;
-      pointer-events: none;
-    }
-    #map-container {
-      position: relative;
-      margin: auto;
-      aspect-ratio: 960 / 1400;
-      transform-origin: center center;
-      transition: width 0.16s ease-out;
-      flex-shrink: 0;
-    }
-    #map-vector {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 145.833333%;
-      aspect-ratio: 1400 / 960;
-      transform: translate(-50%, -50%) rotate(90deg);
-      transform-origin: center center;
-      background: #ffffff;
-      border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      border: 2px solid #2b6cb0;
-    }
-    .vb {
-      position: absolute;
-      border-radius: 4px;
-      border: 1px solid rgba(15, 23, 42, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 1px;
-      cursor: pointer;
-      transition: filter 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease, transform 0.15s ease;
-      overflow: hidden;
-      user-select: none;
-    }
-    .vb-label {
-      transform: rotate(-90deg);
-      transform-origin: center center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      pointer-events: none;
-      line-height: 1.08;
-    }
-    /* Vertical mobile drag-to-zoom slider */
-    #zoom-drag-track {
-      touch-action: none;
-    }
-    .vb:hover {
-      filter: brightness(0.96);
-      z-index: 25;
-    }
-    .vb.dimmed {
-      opacity: 0.22;
-    }
-    .vb.matched-booth {
-      box-shadow: 0 0 0 1.5px #2563eb, 0 3px 10px rgba(37, 99, 235, 0.22);
-      z-index: 20;
-    }
-    .vb.selected-booth {
-      outline: 2.5px solid #1d4ed8;
-      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
-      z-index: 30;
-    }
-    #map-zoom-container::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    #map-zoom-container::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.55);
-      border-radius: 9999px;
-    }
-  </style>
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/common.css">
 </head>
-<body class="bg-[#f3f3f3] antialiased">
+<body class="page-ai-choose bg-[#f3f3f3] antialiased">
 
   <!-- Mobile-First App Shell (跟隨 index.html 寬度 max-w-[440px] 與高度 min-h-[max(884px,100dvh)]) -->
   <div id="app-shell" class="smartq-phone-frame relative w-full max-w-[440px] mx-auto h-[100dvh] bg-[#f8fbff] min-[441px]:shadow-[0_24px_64px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col">
-
-    <!-- iOS Status Bar & Dynamic Island (70px height reserved) -->
-    <div class="flex items-center justify-between px-7 h-[70px] bg-white text-slate-800 text-xs font-semibold select-none shrink-0">
-      <span>9:41</span>
-      <div class="w-28 h-7 bg-slate-900 rounded-full"></div>
-      <div class="flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3C7.46 3 3.34 4.78.29 7.67c-.18.18-.29.43-.29.71 0 .28.11.53.29.71l11 11c.39.39 1.02.39 1.41 0l11-11c.18-.18.29-.43.29-.71 0-.28-.11-.53-.29-.71C20.66 4.78 16.54 3 12 3z"/></svg>
-        <div class="w-5 h-2.5 border border-slate-800 rounded-[3px] p-[1px] flex items-center">
-          <div class="w-full h-full bg-slate-800 rounded-[1px]"></div>
-        </div>
-      </div>
-    </div>
 
     <!-- ========================================== -->
     <!-- VIEW 1: FILTER & PREFERENCE SELECTION      -->
