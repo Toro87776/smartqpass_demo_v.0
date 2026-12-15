@@ -280,6 +280,10 @@ body {
 
 /* 窄螢幕 (391px 以下) */
 @media (max-width: 391px) {
+  body.page-ai-choose .smartq-phone-frame,
+  body.page-ai-map .smartq-phone-frame {
+    padding-top: 0 !important;
+  }
   .smartq-phone-frame.px-page-margin,
   .smartq-phone-frame > header,
   .smartq-phone-frame > main {
