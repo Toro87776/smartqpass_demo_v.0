@@ -1,8 +1,8 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>首頁・展覽與攤商 — 智序遊 SmartQPass</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="js/tailwind-config.js"></script>
@@ -28,7 +28,7 @@
       </div>
       <a href="all_my_tickets.html" class="inline-flex items-center gap-gutter-xs rounded-full bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs font-label text-label-sm">
         <span class="inline-block w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
-        <span id="header-ticket-count" data-design-text-token="label-sm">3 張進行中</span>
+        <span id="header-ticket-count" data-design-text-token="label-sm">5張準備進場</span>
       </a>
     </header>
 
@@ -54,7 +54,7 @@
           <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary text-balance">輸入興趣，立即推薦免久候攤位</p>
         </div>
         <span class="shrink-0 rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-sm">
-          <span data-design-text-token="label-sm">立即詢問</span>
+          <span data-design-text-token="label-sm" >立即詢問</span>
         </span>
       </a>
 
@@ -312,7 +312,7 @@
 
     function renderActiveQueue() {
       const tickets = getTickets().filter((t) => t.status === 'upcoming');
-      document.getElementById('header-ticket-count').textContent = `${tickets.length} 張進行中`;
+      document.getElementById('header-ticket-count').textContent = `${tickets.length}張準備進場`;
       const container = document.getElementById('active-queue-card');
 
       if (tickets.length === 0) {

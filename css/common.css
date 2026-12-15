@@ -1,4 +1,85 @@
-/* SmartQPass 全站共用基礎樣式 */
+/* SmartQPass 全站共用 Mobile-First 基礎樣式（適用全 13 頁） */
+
+:root {
+  --smartq-phone-width: 440px;
+  --smartq-safe-top: max(16px, env(safe-area-inset-top, 0px));
+  --smartq-safe-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+/* 0. 全域盒模型與觸控高亮歸一化（搭配各頁 Tailwind Preflight / modern-normalize） */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 1. 核心視口與防水平捲軸（360px – 440px 流體置中） */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+.smartq-phone-frame,
+#app-shell {
+  width: 100%;
+  max-width: var(--smartq-phone-width, 440px);
+  min-height: 100dvh;
+  margin-left: auto;
+  margin-right: auto;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* 2. 高度與瀏覽器工具列安全區（支援 LINE / 內建瀏覽器 / iOS 動態島與手勢列） */
+.smartq-phone-frame > header.sticky,
+.smartq-phone-frame > header.fixed,
+.smartq-safe-top {
+  padding-top: max(16px, env(safe-area-inset-top, 0px));
+}
+
+.smartq-phone-frame.pt-safe-top {
+  padding-top: max(70px, calc(16px + env(safe-area-inset-top, 0px)));
+}
+
+.smartq-safe-bottom {
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+.smartq-phone-frame.pb-24 {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.smartq-phone-frame.pb-gutter-xl {
+  padding-bottom: max(32px, calc(16px + env(safe-area-inset-bottom, 0px)));
+}
+
+.smartq-phone-frame.pb-section {
+  padding-bottom: max(40px, calc(16px + env(safe-area-inset-bottom, 0px)));
+}
+
+#app-tabbar {
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+/* 3. 單手操作與觸控防誤觸規範 */
+/* 輸入框與下拉選單字體至少 16px，防止 iOS Safari 聚焦自動放大 */
+.smartq-phone-frame input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.smartq-phone-frame select,
+.smartq-phone-frame textarea {
+  font-size: max(16px, 1rem);
+}
+
+/* 相鄰按鈕群組間距至少 8px – 12px */
+.smartq-btn-group,
+.smartq-phone-frame footer .flex:has(> a, > button) {
+  gap: 8px;
+}
+
+/* Material Symbols 圖示基礎樣式 */
 .material-symbols-outlined,
 .material-symbols-rounded,
 .material-symbols-sharp,
@@ -18,9 +99,258 @@
   display: none !important;
 }
 
-/* 視窗寬度超過 440px 時外背景為深灰 (#333) 供桌面 Demo 預覽 */
+/* 4. 橫屏偵測提示遮罩預設隱藏與旋轉動畫 */
+#smartq-landscape-guard {
+  display: none;
+}
+
+@keyframes smartq-rotate-portrait {
+  0%,
+  15% {
+    transform: rotate(-90deg);
+  }
+  55%,
+  85% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+
+/* 5. 響應式斷點微調 */
+/* 視窗寬度超過 440px 時外背景為深灰 (#333)，主容器維持 440px 置中 */
 @media (min-width: 441px) {
   body {
     background-color: #333 !important;
+  }
+
+  .smartq-phone-frame,
+  #app-shell {
+    max-width: 440px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    border-left: none;
+    border-right: none;
+  }
+
+  #app-tabbar {
+    max-width: 408px !important;
+  }
+}
+
+/* 440px 斷點 */
+@media (max-width: 440px) {
+  .smartq-phone-frame > header button > span[data-design-text-token="title-md"] {
+    font-size: 16px !important;
+  }
+
+  #header-ticket-count {
+    font-size: 12px !important;
+  }
+
+  .smartq-phone-frame > main {
+    padding: 16px 16px !important;
+  }
+
+  .smartq-phone-frame .gap-gutter-lg {
+    gap: 16px !important;
+  }
+
+  .smartq-phone-frame .text-body-sm {
+    font-size: 14px !important;
+    line-height: 20px !important;
+  }
+
+  a[aria-label="AI 尋攤助理"] > span.rounded-full {
+    padding: 18px 13px !important;
+  }
+}
+
+/* 412px 斷點 */
+@media (max-width: 412px) {
+  .smartq-phone-frame header p[data-design-text-token="title-md"] {
+    letter-spacing: 0.18em;
+    font-size: 17px;
+  }
+
+  a[aria-label="AI 尋攤助理"] > span.rounded-full {
+    padding: 18px 13px !important;
+  }
+}
+
+/* 窄螢幕 (391px 以下) */
+@media (max-width: 391px) {
+  .smartq-phone-frame.px-page-margin,
+  .smartq-phone-frame > header,
+  .smartq-phone-frame > main {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+
+  .smartq-phone-frame > main {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+
+  .smartq-phone-frame .gap-gutter-lg {
+    gap: 16px !important;
+  }
+
+  .smartq-phone-frame .gap-gutter-xs {
+    gap: 2px !important;
+  }
+
+  .smartq-phone-frame > main.p-gutter-xl {
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+  }
+
+  .smartq-phone-frame header p[data-design-text-token="title-md"] {
+    letter-spacing: 0.12em !important;
+    font-size: 15px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  .smartq-phone-frame .text-headline-lg {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .smartq-phone-frame .text-headline-md {
+    font-size: 18px;
+    line-height: 20px;
+  }
+
+  .smartq-phone-frame .text-title-lg {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .smartq-phone-frame .text-title-md {
+    font-size: 15px;
+    line-height: 21px;
+  }
+
+  .smartq-phone-frame .text-body-md {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .smartq-phone-frame .text-body-sm {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .smartq-phone-frame .text-label-sm {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .smartq-phone-frame > header span[style*="font-size"] {
+    font-size: 13px !important;
+  }
+
+  .smartq-phone-frame > header a.rounded-full {
+    padding-left: 10px;
+    padding-right: 10px;
+    white-space: nowrap;
+  }
+
+  .ai_btn {
+    padding: 6px 2px !important;
+  }
+
+  #app-tabbar {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  #app-tabbar span[data-design-text-token="label-sm"] {
+    font-size: 13px !important;
+  }
+
+  a[aria-label="AI 尋攤助理"] > div.flex-col {
+    gap: 4px !important;
+  }
+
+  a[aria-label="AI 尋攤助理"] > span.rounded-full {
+    padding: 18px 13px !important;
+  }
+
+  a[aria-label="AI 尋攤助理"] span[data-design-text-token="title-md"] {
+    font-size: 18px !important;
+  }
+
+  a[aria-label="AI 尋攤助理"] p[data-design-text-token="body-sm"],
+  a[aria-label="AI 尋攤助理"] span[data-design-text-token="label-sm"] {
+    font-size: 14px !important;
+  }
+}
+
+/* 橫屏偵測與建議直式瀏覽提示遮罩（僅手機橫放 <= 500px 高度觸發） */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  html:not([data-landscape-dismissed="true"]),
+  html:not([data-landscape-dismissed="true"]) body {
+    overflow: hidden !important;
+    height: 100dvh !important;
+  }
+
+  html:not([data-landscape-dismissed="true"]) #smartq-landscape-guard {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px max(24px, env(safe-area-inset-right, 0px)) 20px max(24px, env(safe-area-inset-left, 0px));
+    background: rgba(15, 23, 42, 0.92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    text-align: center;
+  }
+
+  #smartq-landscape-guard .smartq-rotate-icon {
+    width: 56px;
+    height: 56px;
+    color: #60a5fa;
+    animation: smartq-rotate-portrait 2.2s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  #smartq-landscape-guard .smartq-landscape-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #ffffff;
+  }
+
+  #smartq-landscape-guard .smartq-landscape-desc {
+    margin: 0;
+    max-width: 340px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  #smartq-landscape-guard .smartq-landscape-dismiss {
+    margin-top: 4px;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 9999px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  #smartq-landscape-guard .smartq-landscape-dismiss:active {
+    background: rgba(255, 255, 255, 0.12);
   }
 }

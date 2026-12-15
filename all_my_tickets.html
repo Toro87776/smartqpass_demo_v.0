@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-Hant"><head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>我的整理券 — 智序遊 SmartQPass</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="js/tailwind-config.js"></script>
@@ -24,7 +24,7 @@
       <!-- Segmented Tabs -->
       <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
         <div role="tablist" aria-label="整理券狀態" class="grid grid-cols-2 rounded-full bg-light-surface-container-high p-gutter-xs">
-          <button role="tab" id="tab-upcoming" aria-selected="true" aria-controls="panel-upcoming" type="button" onclick="switchTicketTab(&#39;upcoming&#39;)" class="rounded-full bg-btn-primary text-light-on-primary py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change">
+          <button role="tab" id="tab-upcoming" aria-selected="true" aria-controls="panel-upcoming" type="button" onclick="switchTicketTab(&#39;upcoming&#39;)" class="rounded-full bg-[#0C5EC8] text-light-on-primary py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change">
             <span data-design-text-token="label-lg">即將入場</span>
           </button>
           <button role="tab" id="tab-used" aria-selected="false" aria-controls="panel-used" type="button" onclick="switchTicketTab(&#39;used&#39;)" class="rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change">
@@ -210,14 +210,14 @@
       if (tab === 'used') {
         btnUsed.setAttribute('aria-selected', 'true');
         btnUp.setAttribute('aria-selected', 'false');
-        btnUsed.className = 'rounded-full bg-btn-primary text-light-on-primary py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change';
+        btnUsed.className = 'rounded-full bg-[#0C5EC8] text-light-on-primary py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change';
         btnUp.className = 'rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change';
         panelUp.hidden = true;
         panelUsed.hidden = false;
       } else {
         btnUp.setAttribute('aria-selected', 'true');
         btnUsed.setAttribute('aria-selected', 'false');
-        btnUp.className = 'rounded-full bg-btn-primary text-light-on-primary py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change';
+        btnUp.className = 'rounded-full bg-[#0C5EC8] text-light-on-primary py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change';
         btnUsed.className = 'rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change';
         panelUp.hidden = false;
         panelUsed.hidden = true;
