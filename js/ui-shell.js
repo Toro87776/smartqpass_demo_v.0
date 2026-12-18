@@ -101,14 +101,14 @@ export function renderDemoBanner(containerId) {
   const slides = [
     { bg: 'bg-gradient-to-r from-[#0A5BC6] to-[#3DADFF]', label: '廠商廣告Banner區' },
     { bg: 'bg-gradient-to-r from-[#7C3AED] to-[#A855F7]', label: '廠商廣告Banner區' },
-    { bg: 'bg-gradient-to-r from-[#0D7A43] to-[#10B981]', label: '廠商廣告Banner區' },
-    { bg: 'bg-gradient-to-r from-[#EA580C] to-[#F59E0B]', label: '廠商廣告Banner區' }
+    { bg: 'bg-gradient-to-r from-[#0D7A43] to-[#10B981]', label: '廠商廣告Banner區' }
   ];
+  const trackSlides = [...slides, slides[0]];
 
   el.innerHTML = `
     <div class="relative h-full overflow-hidden rounded-xl border border-outline-variant shadow-sm" role="region" aria-label="廠商廣告Banner區">
       <div data-banner-track class="flex h-full transition-transform duration-500 ease-out">
-        ${slides
+        ${trackSlides
           .map(
             (slide, idx) => `
           <div class="w-full h-full shrink-0 ${slide.bg} text-white px-gutter-lg flex items-center justify-center" data-banner-slide="${idx}">
@@ -134,12 +134,48 @@ export function renderDemoBanner(containerId) {
   const dots = Array.from(el.querySelectorAll('[data-banner-dot]'));
   let current = 0;
 
-  const goTo = (index) => {
-    current = (index + slides.length) % slides.length;
-    track.style.transform = `translateX(-${current * 100}%)`;
+  const updateDots = (index) => {
+    const activeDot = ((index % slides.length) + slides.length) % slides.length;
     dots.forEach((dot, i) => {
-      dot.className = `h-1.5 rounded-full transition-all ${i === current ? 'w-4 bg-white' : 'w-1.5 bg-white/50'}`;
+      dot.className = `h-1.5 rounded-full transition-all ${i === activeDot ? 'w-4 bg-white' : 'w-1.5 bg-white/50'}`;
     });
+  };
+
+  const snapToZero = () => {
+    track.classList.remove('transition-transform', 'duration-500', 'ease-out');
+    current = 0;
+    track.style.transform = 'translateX(0%)';
+    void track.offsetWidth;
+    track.classList.add('transition-transform', 'duration-500', 'ease-out');
+  };
+
+  track.addEventListener('transitionend', (e) => {
+    if (e.target !== track || e.propertyName !== 'transform') return;
+    if (current >= slides.length) {
+      snapToZero();
+    }
+  });
+
+  const nextSlide = () => {
+    if (current >= slides.length) {
+      snapToZero();
+    }
+    current += 1;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    updateDots(current);
+  };
+
+  const goTo = (index) => {
+    if (current >= slides.length) {
+      snapToZero();
+    }
+    if (index === 0 && current === slides.length - 1) {
+      nextSlide();
+      return;
+    }
+    current = index;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    updateDots(current);
   };
 
   dots.forEach((dot, idx) => {
@@ -151,7 +187,7 @@ export function renderDemoBanner(containerId) {
 
   const resetTimer = () => {
     if (el._bannerTimer) clearInterval(el._bannerTimer);
-    el._bannerTimer = setInterval(() => goTo(current + 1), 3500);
+    el._bannerTimer = setInterval(nextSlide, 3500);
   };
 
   resetTimer();

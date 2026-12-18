@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
-  <style>a.flex.items-center > .material-symbols-outlined.text-body-md { display: flex; align-items: center; justify-content: center; height: 20px; } a.flex.items-center > span:not(.material-symbols-outlined) { display: flex; align-items: center; height: 20px; line-height: 1; }</style>
+  <style>a.flex.items-center > .material-symbols-outlined.text-body-md { display: flex; align-items: center; justify-content: center; height: 20px; } a.flex.items-center > span:not(.material-symbols-outlined) { display: flex; align-items: center; height: 20px; line-height: 1; } [data-component-id="badge-numeric"].px-gutter-md { padding-left: 10px; padding-right: 10px; }</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-light-surface flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
@@ -77,6 +77,7 @@
             <span>我的收藏</span>
           </a>
         </div>
+        <!-- 廠商Banner區 -->
         <div id="demo-mode-banner" class="h-[90px]"></div>
         <div id="booth-directory-list" class="flex flex-col gap-gutter-md">
           <!-- 預設靜態呈現 5 家熱門廠商卡片（JS 載入後會同步綁定即時資料與收藏狀態） -->
@@ -450,10 +451,10 @@
           <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
             <div class="flex items-center gap-gutter-sm min-w-0">
               <span class="rounded-full bg-light-secondary text-light-on-secondary px-gutter-md py-gutter-xs font-label text-label-sm shrink-0">${t.boothId}</span>
-              <h3 class="font-title text-title-lg text-light-on-surface truncate">${t.boothName}</h3>
+              <h3 class="font-title text-title-lg text-light-on-surface leading-snug">${t.boothName}</h3>
             </div>
             <span data-component-id="badge-numeric" role="status" class="inline-flex items-center justify-center rounded-full bg-error-container text-on-error-container px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums shrink-0">
-              等待 ${String(waitCount).padStart(2, '0')} 組
+              等待${String(waitCount).padStart(2, '0')}組
             </span>
           </div>
           <div class="flex items-end justify-between gap-gutter-md pt-gutter-sm border-t border-dashed border-outline">
