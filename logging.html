@@ -9,33 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
-  <style>
-    /* 登入頁背景：寬度 100% 流體適應 360px–440px，高度依原圖比例 (941:1672) 自動等比縮放 */
-    .login-shell {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      width: 100%;
-      max-width: 440px;
-      min-height: 100dvh;
-      margin: 0 auto;
-      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
-      overflow: hidden;
-      background-color: #0A5BC6; /* 圖片未覆蓋區域的底色，與圖片藍色銜接 */
-      background-image: url('./images/cover.bg.png');
-      background-repeat: no-repeat;
-      background-position: center top;
-      background-size: 100% auto; /* 寬度填滿、高度等比，不變形不裁切左右 */
-    }
-
-    /* 品牌主視覺佔位：高度隨寬度等比例縮放 (原稿 941 寬中佔 465 高)，確保企鵝與標題不被卡片遮住 */
-    .login-hero {
-      flex-shrink: 0;
-      width: 100%;
-      aspect-ratio: 941 / 465;
-    }
-  </style>
+  <link rel="stylesheet" href="css/layout.css">
 
   <!-- 登入頁元件樣式：統一使用 tailwind-config 的 design token -->
   <style type="text/tailwindcss">
@@ -90,7 +64,7 @@
         </div>
 
         <!-- Form Fields -->
-        <form id="auth-form" class="auth-form">
+        <form id="auth-form" action="index.html" class="auth-form">
           <!-- 姓名欄位 (僅「立即註冊」模式顯示) -->
           <div id="register-name-field" hidden class="auth-field">
             <label for="auth-name" class="auth-label">名稱</label>
@@ -316,6 +290,19 @@
             }
             setLoading(false);
           }
+        });
+      }).catch(() => {
+        googleBtn.addEventListener('click', () => {
+          setUser({
+            uid: 'demo-google-028641',
+            displayName: '王小明 (Demo)',
+            email: 'ming.wang@example.tw',
+            emailVerified: true,
+            memberSerial: '028641',
+            provider: 'demo-google',
+            isDemo: true
+          });
+          window.location.href = REDIRECT_TARGET;
         });
       });
     } else {

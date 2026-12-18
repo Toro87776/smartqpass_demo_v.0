@@ -1,0 +1,68 @@
+:root {
+  /* Colors */
+  --color-grey-95: #f3f3f3;
+  --color-white: #ffffff;
+  --color-grey-89: #e3e2e2;
+  --color-grey-78: #c7c6c6;
+  --color-grey-37: #5e5e5e;
+  --color-azure-19: #002a60;
+  --color-azure-41: #0a5bc6;
+  --color-azure-62: #3dadff;
+  --color-blue-40: #0132cd;
+  --color-rose-72: #ff719b;
+
+  /* Semantic Colors */
+  --color-bg-page: var(--color-grey-95);
+  --color-bg-card: var(--color-white);
+  --color-border-card: var(--color-grey-89);
+  --color-border-dashed: var(--color-grey-78);
+  --color-text-primary: var(--color-azure-19);
+  --color-text-secondary: var(--color-grey-37);
+  --color-text-link: var(--color-azure-41);
+  --color-btn-scan-bg: var(--color-blue-40);
+  --color-btn-map-gradient: linear-gradient(18.5deg, var(--color-azure-41) 0%, var(--color-azure-62) 100%);
+  --color-status-paused-bg: #ffe4b8;
+  --color-status-paused-text: #734b0a;
+
+  /* Typography */
+  --font-family-base: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-status: 'Inter', 'Noto Sans TC', sans-serif;
+
+  --font-size-21: 21px;
+  --line-height-27: 27px;
+  --font-size-18: 18px;
+  --font-size-17: 17px;
+  --line-height-24: 24px;
+  --font-size-15: 15px;
+  --line-height-20: 20px;
+  --line-height-21: 21px;
+  --font-size-11: 11.2px;
+  --line-height-15: 15px;
+
+  --font-weight-400: 400;
+  --font-weight-500: 500;
+  --font-weight-700: 700;
+
+  /* Spacing */
+  --spacing-page-padding: 24px;
+  --spacing-page-bottom: 96px;
+  --spacing-section-gap: 24px;
+  --spacing-card-padding: 24px;
+  --spacing-16: 16px;
+  --spacing-12: 12px;
+  --spacing-8: 8px;
+  --spacing-6: 6px;
+  --spacing-1-5: 1.5px;
+
+  /* Radii & Borders */
+  --radius-card: 24px;
+  --radius-pill: 9999px;
+  --radius-status: 50px;
+  --stroke-1: 1px;
+
+  /* Elevation */
+  --shadow-card: 0px 1px 1px rgba(0, 0, 0, 0.05);
+
+  /* Layout */
+  --max-width-mobile: 440px;
+}

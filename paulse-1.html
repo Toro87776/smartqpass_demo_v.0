@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartQPass - 即時叫號與參展攤商</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="main-content">
+      <!-- Section: 我的即時叫號 -->
+      <section class="section-block section-active-queue" aria-labelledby="heading-active-queue">
+        <div class="section-header">
+          <h2 id="heading-active-queue" class="section-title">我的即時叫號</h2>
+          <a href="#all-queues" class="section-action-link" data-action="view-all">查看全部</a>
+        </div>
+
+        <article class="card queue-card">
+          <div class="queue-card-top">
+            <span class="booth-code-badge">A10</span>
+            <h3 class="card-title">宏碁智能</h3>
+          </div>
+
+          <div class="queue-card-bottom">
+            <div class="queue-personal-col">
+              <span class="queue-label">個人牌號</span>
+              <span class="status-pill status-pill--paused">暫停取號</span>
+            </div>
+            <div class="queue-current-col">
+              <span class="queue-label">目前跳號</span>
+              <span class="queue-number">0015</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Section: 熱門參展攤商 -->
+      <section class="section-block section-booth-directory" aria-labelledby="heading-booth-directory">
+        <div class="section-header">
+          <h2 id="heading-booth-directory" class="section-title">熱門參展攤商</h2>
+          <span class="section-meta">共 24 家開放取號</span>
+        </div>
+
+        <!-- 攤商卡片 1: 微星科技 -->
+        <article class="card booth-card">
+          <header class="booth-card-header">
+            <div class="booth-card-heading">
+              <p class="booth-zone">B04 電競硬體區</p>
+              <h3 class="card-title">微星科技 MSI 概念館</h3>
+            </div>
+            <button
+              type="button"
+              class="favorite-btn"
+              data-booth="微星科技 MSI 概念館"
+              aria-pressed="true"
+              aria-label="已收藏微星科技"
+            >
+              <img src="assets/icons/heart-active.svg" alt="" class="favorite-icon" />
+            </button>
+          </header>
+
+          <p class="booth-description">
+            現場體驗旗艦掌機與 OLED 電競顯示器，每場次限額 12 名。
+          </p>
+
+          <footer class="booth-card-footer">
+            <span class="status-pill status-pill--paused">暫停取號</span>
+            <div class="booth-actions">
+              <button
+                type="button"
+                class="action-btn action-btn--map"
+                data-action="map"
+                data-booth="微星科技 MSI 概念館"
+              >
+                <span class="action-btn-icon-wrap" aria-hidden="true">
+                  <img src="assets/icons/map-pin.svg" alt="" class="action-btn-icon" />
+                </span>
+                <span>地圖定位</span>
+              </button>
+              <button
+                type="button"
+                class="action-btn action-btn--scan"
+                data-action="scan"
+                data-booth="微星科技 MSI 概念館"
+              >
+                <span class="action-btn-icon-wrap" aria-hidden="true">
+                  <img src="assets/icons/qr-scan.svg" alt="" class="action-btn-icon" />
+                </span>
+                <span>掃碼取號</span>
+              </button>
+            </div>
+          </footer>
+        </article>
+
+        <!-- 攤商卡片 2: 英特爾 -->
+        <article class="card booth-card">
+          <header class="booth-card-header">
+            <div class="booth-card-heading">
+              <p class="booth-zone">C12 AI 運算核心區</p>
+              <h3 class="card-title">英特爾 Intel AI 實驗室</h3>
+            </div>
+            <button
+              type="button"
+              class="favorite-btn"
+              data-booth="英特爾 Intel AI 實驗室"
+              aria-pressed="false"
+              aria-label="收藏英特爾"
+            >
+              <img src="assets/icons/heart-default.svg" alt="" class="favorite-icon" />
+            </button>
+          </header>
+
+          <p class="booth-description">
+            實測本地端生成式 AI 影像工作站，完成體驗贈限量紀念徽章。
+          </p>
+
+          <footer class="booth-card-footer">
+            <span class="status-pill status-pill--paused">暫停取號</span>
+            <div class="booth-actions">
+              <button
+                type="button"
+                class="action-btn action-btn--map"
+                data-action="map"
+                data-booth="英特爾 Intel AI 實驗室"
+              >
+                <span class="action-btn-icon-wrap" aria-hidden="true">
+                  <img src="assets/icons/map-pin.svg" alt="" class="action-btn-icon" />
+                </span>
+                <span>地圖定位</span>
+              </button>
+              <button
+                type="button"
+                class="action-btn action-btn--scan"
+                data-action="scan"
+                data-booth="英特爾 Intel AI 實驗室"
+              >
+                <span class="action-btn-icon-wrap" aria-hidden="true">
+                  <img src="assets/icons/qr-scan.svg" alt="" class="action-btn-icon" />
+                </span>
+                <span>掃碼取號</span>
+              </button>
+            </div>
+          </footer>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

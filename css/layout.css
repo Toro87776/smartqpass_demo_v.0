@@ -250,3 +250,32 @@ body.page-ai-map #map-zoom-container::-webkit-scrollbar {
 body.page-ai-map #map-zoom-container::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.5);
 }
+
+/* ========================================== */
+/* logging.html 登入頁面使用                  */
+/* ========================================== */
+/* 登入頁背景：寬度 100% 流體適應 360px–440px，高度依原圖比例 (941:1672) 自動等比縮放 */
+.login-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  background-color: #0A5BC6; /* 圖片未覆蓋區域的底色，與圖片藍色銜接 */
+  background-image: url('../images/cover.bg.svg');
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% auto; /* 寬度填滿、高度等比，不變形不裁切左右 */
+}
+
+/* 品牌主視覺佔位：高度隨寬度等比例縮放 (原稿 941 寬中佔 465 高)，確保企鵝與標題不被卡片遮住 */
+.login-hero {
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 941 / 465;
+}
