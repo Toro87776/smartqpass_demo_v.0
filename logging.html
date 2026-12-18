@@ -1,196 +1,182 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <!-- ==================== 頁面基本設定 ==================== -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>登入與註冊 — 智序遊 SmartQPass</title>
-
-  <!-- ==================== Tailwind CSS 與設計系統變數 (色彩 / 圓角 / 間距 / 字體 / 動畫) ==================== -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="js/tailwind-config.js"></script>
-  <!-- ==================== 外部字型與 Material Icons ==================== -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100;200;300;400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-
-  <!-- ==================== 共用樣式 & 深寶藍科技漸層背景 ==================== -->
   <link rel="stylesheet" href="css/common.css">
   <style>
-    .smartq-hero-backdrop {
-      background: radial-gradient(circle at 82% 14%, rgba(61, 173, 255, 0.36) 0%, rgba(10, 91, 198, 0) 48%),
-                  radial-gradient(circle at 12% 38%, rgba(255, 255, 255, 0.14) 0%, rgba(0, 45, 206, 0) 44%),
-                  linear-gradient(155deg, #00237A 0%, #002DCE 46%, #0A5BC6 100%);
+    /* 登入頁背景：寬度 100% 流體適應 360px–440px，高度依原圖比例 (941:1672) 自動等比縮放 */
+    .login-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+      background-color: #0A5BC6; /* 圖片未覆蓋區域的底色，與圖片藍色銜接 */
+      background-image: url('./images/cover.bg.png');
+      background-repeat: no-repeat;
+      background-position: center top;
+      background-size: 100% auto; /* 寬度填滿、高度等比，不變形不裁切左右 */
+    }
+
+    /* 品牌主視覺佔位：高度隨寬度等比例縮放 (原稿 941 寬中佔 465 高)，確保企鵝與標題不被卡片遮住 */
+    .login-hero {
+      flex-shrink: 0;
+      width: 100%;
+      aspect-ratio: 941 / 465;
+    }
+  </style>
+
+  <!-- 登入頁元件樣式：統一使用 tailwind-config 的 design token -->
+  <style type="text/tailwindcss">
+    @layer components {
+      /* 版面區塊 */
+      .auth-main   { @apply relative z-10 flex-1 flex flex-col justify-center px-gutter-md; }
+      .auth-card   { @apply flex flex-col gap-gutter-md rounded-lg bg-light-surface-container-lowest p-gutter-lg shadow-2xl; }
+      .auth-footer { @apply relative z-10 flex justify-center shrink-0 px-gutter-md pt-gutter-sm; }
+      .auth-legal  { @apply rounded-full bg-darkblue/90 px-gutter-md py-gutter-xs text-center font-body text-[13px] leading-snug text-light-on-primary shadow-sm; }
+
+      /* 登入 / 註冊分頁：選中狀態由 aria-selected 驅動，JS 不需改 className */
+      .auth-tabs { @apply grid grid-cols-2 gap-1 rounded-full bg-light-surface p-1; }
+      .auth-tab  { @apply rounded-full px-4 py-gutter-xs font-label text-label-sm font-semibold text-light-on-surface-variant transition-colors duration-state-change; }
+      .auth-tab[aria-selected="true"] { @apply bg-light-primary text-light-on-primary; }
+
+      /* 表單 */
+      .auth-form  { @apply flex flex-col gap-gutter-sm; }
+      .auth-field { @apply flex flex-col gap-1; }
+      .auth-label { @apply px-1 font-label text-label-sm text-light-on-surface; }
+      .auth-input { @apply w-full rounded-full border border-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-primary-container; }
+      .auth-input-wrap  { @apply relative flex items-center; }
+      .auth-input-wrap .auth-input { @apply pr-12; }
+      .auth-eye-btn     { @apply absolute right-gutter-sm flex items-center justify-center text-light-on-surface-variant; }
+      .auth-eye-btn .material-symbols-outlined { @apply text-[22px]; }
+      .auth-link  { @apply font-label text-label-sm text-light-primary hover:underline; }
+
+      /* 按鈕 */
+      .auth-btn-primary { @apply block w-full rounded-full bg-btn-primary px-gutter-lg py-gutter-sm text-center font-label text-label-lg text-light-on-primary shadow-lg transition-colors duration-state-change cursor-pointer; }
+      .auth-btn-google  { @apply flex w-full items-center justify-center gap-gutter-xs rounded-full border border-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-xs font-label text-label-sm font-semibold text-light-on-surface shadow-sm transition-colors duration-state-change hover:bg-light-surface-container-low disabled:opacity-60 disabled:cursor-not-allowed; }
+      .auth-google-icon { @apply h-5 w-5 object-contain; }
+
+      /* 分隔線 */
+      .auth-divider { @apply flex items-center gap-gutter-xs font-body text-[13px] text-light-on-surface-variant; }
+      .auth-divider::before,
+      .auth-divider::after { @apply h-px flex-1 bg-outline-variant content-['']; }
     }
   </style>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <!-- ==================== 手機版面外框容器 (最大寬度 440px，>440px 置中 #333 外背景) ==================== -->
-  <div class="smartq-phone-frame smartq-hero-backdrop relative min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto flex flex-col justify-between px-page-margin pt-safe-top pb-section overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
-    <!-- ==================== 裝飾科技電路波浪線條 SVG (嚴格等間距 16px 平行平移，傳達秩序感) ==================== -->
-    <svg class="absolute -left-10 top-[-3px] w-[480px] h-[240px] pointer-events-none opacity-50" viewBox="0 0 480 240" preserveAspectRatio="none" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="decoCircuitGrad" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.28" />
-          <stop offset="50%" stop-color="#E0F2FE" stop-opacity="0.36" />
-          <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.28" />
-        </linearGradient>
-      </defs>
-      <path d="M0 24  L 172 24  C 242 24,  286 84,  358 84  L 480 84"  stroke="url(#decoCircuitGrad)" stroke-width="1.3" />
-      <path d="M0 40  L 172 40  C 242 40,  286 100, 358 100 L 480 100" stroke="url(#decoCircuitGrad)" stroke-width="1.3" />
-      <path d="M0 56  L 172 56  C 242 56,  286 116, 358 116 L 480 116" stroke="url(#decoCircuitGrad)" stroke-width="1.3" />
-      <path d="M0 72  L 172 72  C 242 72,  286 132, 358 132 L 480 132" stroke="url(#decoCircuitGrad)" stroke-width="1.3" />
-      <path d="M0 88  L 172 88  C 242 88,  286 148, 358 148 L 480 148" stroke="url(#decoCircuitGrad)" stroke-width="1.3" />
-      <path d="M0 104 L 172 104 C 242 104, 286 164, 358 164 L 480 164" stroke="url(#decoCircuitGrad)" stroke-width="1.3" />
-      <path d="M0 120 L 172 120 C 242 120, 286 180, 358 180 L 480 180" stroke="url(#decoCircuitGrad)" stroke-width="1.3" />
-      <path d="M0 136 L 172 136 C 242 136, 286 196, 358 196 L 480 196" stroke="url(#decoCircuitGrad)" stroke-width="1.3" />
-      <circle cx="52"  cy="24"  r="4.2" fill="#002DCE" fill-opacity="0.5" stroke="#BAE6FD" stroke-opacity="0.45" stroke-width="1.6" />
-      <circle cx="106" cy="56"  r="4.2" fill="#002DCE" fill-opacity="0.5" stroke="#BAE6FD" stroke-opacity="0.45" stroke-width="1.6" />
-      <circle cx="152" cy="104" r="4.2" fill="#002DCE" fill-opacity="0.5" stroke="#BAE6FD" stroke-opacity="0.45" stroke-width="1.6" />
-      <circle cx="388" cy="148" r="4.2" fill="#0A5BC6" fill-opacity="0.5" stroke="#BAE6FD" stroke-opacity="0.45" stroke-width="1.6" />
-      <circle cx="474" cy="196" r="4.2" fill="#0A5BC6" fill-opacity="0.5" stroke="#BAE6FD" stroke-opacity="0.45" stroke-width="1.6" />
-    </svg>
+<body class="bg-light-primary text-light-on-surface font-body antialiased m-0 p-0">
+  <div class="smartq-phone-frame login-shell" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <!-- ==================== 品牌主視覺區 (Logo + 標題 + 副標) ==================== -->
-    <header class="relative z-10 flex flex-col items-center text-center gap-gutter-md pt-gutter-md">
-      <div class="flex items-center justify-center gap-gutter-md">
-        <!-- 品牌 Logo 圖示 -->
-        <div class="rounded-md bg-light-surface-container-lowest shadow-sm flex items-center justify-center p-1.5 shrink-0">
-          <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTAiIGhlaWdodD0iNzIiIHZpZXdCb3g9IjAgMCA5MCA3MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CjxwYXRoIGQ9Ik03LjY0MjczIDI3LjA4ODJDMy41NDM5NiAyOS41MTkyIDIuMTIyOTggMzMuNzc0MyA0LjIzMjM4IDM3LjMwMDNMMTguNjk2OCA2MS40NzkzQzIwLjgwNjIgNjUuMDA1NCAyNS4yNDA2IDY1Ljc4NzYgMjguNzUzOCA2My43MDM5TDI5LjMzOTQgNjMuMzU2Nkw0NS43MzQ0IDUzLjYzMjdMNjcuOTg0OSA0MC40MzZDNzIuMDgzNyAzOC4wMDUgNzMuNTA0NiAzMy43NSA3MS4zOTUyIDMwLjIyMzlMNTYuOTMwOCA2LjA0NDk2QzU0LjgyMTQgMi41MTg4NyA1MC4zODcgMS43MzY2NCA0Ni4yODgzIDQuMTY3NjFMNy42NDI3MyAyNy4wODgyWiIgZmlsbD0iIzAzMzc2QiIvPgo8cGF0aCBkPSJNOC4zNjU1OCAyNS4yODg3QzMuNDg1NjYgMjcuMzQ4NCAxLjI3NjYgMzEuODE4MiAzLjA2Mzg0IDM2LjAxNjNMMTUuMzE5MiA2NC44MDM0QzE3LjEwNjUgNjkuMDAxNSAyMS44Njg3IDcwLjUyODkgMjYuMDUxNSA2OC43NjM0TDI2Ljc0ODcgNjguNDY5Mkw0Ni4yNjgzIDYwLjIzMDNMNzIuNzU5NCA0OS4wNDkxQzc3LjYzOTMgNDYuOTg5NCA3OS44NDgzIDQyLjUxOTUgNzguMDYxMSAzOC4zMjE0TDY1LjgwNTcgOS41MzQzNkM2NC4wMTg1IDUuMzM2MjYgNTkuMjU2MiAzLjgwODgzIDU0LjM3NjMgNS44Njg1NEw4LjM2NTU4IDI1LjI4ODdaIiBmaWxsPSIjMEE0MTc3Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI3N0cm9rZTBfNTIyXzMwMSIgZmlsbD0id2hpdGUiLz4KPG1hc2sgaWQ9InN0cm9rZTFfNTIyXzMwMSIgZmlsbD0id2hpdGUiPgo8dXNlIHhsaW5rOmhyZWY9IiNzdHJva2UwXzUyMl8zMDEiLz4KPC9tYXNrPgo8cGF0aCBkPSJNMTQuNTMzMiAyNy41OTQzTDE2LjgyOCAyNy4xMDg2QzE2LjIxMjcgMjQuMjI2NiAxOC4wMjU5IDIxLjI2MTQgMjIuMjc4MyAyMC4zNjE0TDIxLjc4ODYgMTguMDY3NUwyMS4yOTg5IDE1Ljc3MzVDMTUuMTgyNSAxNy4wNjggMTAuOTQ5NCAyMi4wNDE5IDEyLjIzODQgMjguMDhMMTQuNTMzMiAyNy41OTQzWk0yMS43ODg2IDE4LjA2NzVMMjIuMjc4MyAyMC4zNjE0TDcxLjE2MDEgMTAuMDE1OUw3MC42NzA0IDcuNzIxOTRMNzAuMTgwNyA1LjQyOEwyMS4yOTg5IDE1Ljc3MzVMMjEuNzg4NiAxOC4wNjc1Wk03MC42NzA0IDcuNzIxOTRMNzEuMTYwMSAxMC4wMTU5Qzc1LjQxMjUgOS4xMTU4OCA3OC4yODAxIDExLjA5MDQgNzguODk1NCAxMy45NzI1TDgxLjE5MDIgMTMuNDg2OEw4My40ODUgMTMuMDAxMUM4Mi4xOTYgNi45NjMwMyA3Ni4yOTcxIDQuMTMzNDkgNzAuMTgwNyA1LjQyOEw3MC42NzA0IDcuNzIxOTRaTTgxLjE5MDIgMTMuNDg2OEw3OC44OTU0IDEzLjk3MjVMODUuNDI0MSA0NC41NTU4TDg3LjcxODkgNDQuMDcwMUw5MC4wMTM3IDQzLjU4NDRMODMuNDg1IDEzLjAwMTFMODEuMTkwMiAxMy40ODY4Wk04Ny43MTg5IDQ0LjA3MDFMODUuNDI0MSA0NC41NTU4Qzg2LjAzOTMgNDcuNDM3OSA4NC4yMjYyIDUwLjQwMyA3OS45NzM4IDUxLjMwM0w4MC40NjM1IDUzLjU5N0w4MC45NTMyIDU1Ljg5MDlDODcuMDY5NiA1NC41OTY0IDkxLjMwMjcgNDkuNjIyNSA5MC4wMTM3IDQzLjU4NDRMODcuNzE4OSA0NC4wNzAxWk04MC40NjM1IDUzLjU5N0w3OS45NzM4IDUxLjMwM0w1MS44Mjk3IDU3LjI1OTVMNTIuMzE5NCA1OS41NTM1TDUyLjgwOTEgNjEuODQ3NEw4MC45NTMyIDU1Ljg5MDlMODAuNDYzNSA1My41OTdaTTMxLjU4MTcgNjMuOTQyNUwzMS4wOTIgNjEuNjQ4NUwzMC4zNTE0IDYxLjgwNTNMMzAuODQxIDY0LjA5OTJMMzEuMzMwNyA2Ni4zOTMyTDMyLjA3MTQgNjYuMjM2NEwzMS41ODE3IDYzLjk0MjVaTTMwLjg0MSA2NC4wOTkyTDMwLjM1MTQgNjEuODA1M0MyNi45NzczIDYyLjUxOTQgMjMuOTk4IDYwLjY5NjIgMjMuMzU2NyA1Ny42OTJMMjEuMDYxOSA1OC4xNzc3TDE4Ljc2NzEgNTguNjYzM0MyMC4wMyA2NC41NzkyIDI1LjgxNzIgNjcuNTYwMSAzMS4zMzA3IDY2LjM5MzJMMzAuODQxIDY0LjA5OTJaTTIxLjA2MTkgNTguMTc3N0wyMy4zNTY3IDU3LjY5MkwxNi44MjggMjcuMTA4NkwxNC41MzMyIDI3LjU5NDNMMTIuMjM4NCAyOC4wOEwxOC43NjcxIDU4LjY2MzNMMjEuMDYxOSA1OC4xNzc3Wk0zMS41ODE3IDYzLjk0MjVMMzIuMDcxNCA2Ni4yMzY0TDUyLjgwOTEgNjEuODQ3NEw1Mi4zMTk0IDU5LjU1MzVMNTEuODI5NyA1Ny4yNTk1TDMxLjA5MiA2MS42NDg1TDMxLjU4MTcgNjMuOTQyNVoiIGZpbGw9IiMxMjM0OUEiIG1hc2s9InVybCgjc3Ryb2tlMV81MjJfMzAxKSIvPgo8cGF0aCBkPSJNMzYuNTcwMyA0NC4yNTRDMzkuMTA5NCA0My43NDA2IDQwLjc0OTcgNDEuMjc0OSA0MC4yMzQxIDM4Ljc0NjdDMzkuNzE4NCAzNi4yMTg1IDM3LjI0MjEgMzQuNTg1MyAzNC43MDMgMzUuMDk4N0MzMi4xNjM5IDM1LjYxMjEgMzAuNTIzNiAzOC4wNzc4IDMxLjAzOTIgNDAuNjA2QzMxLjU1NDkgNDMuMTM0MiAzNC4wMzEyIDQ0Ljc2NzUgMzYuNTcwMyA0NC4yNTRaIiBmaWxsPSIjMDMzNzZCIi8+CjxwYXRoIGQ9Ik01My4wNDU3IDQwLjkyMjVDNTUuNTg0NyA0MC40MDkxIDU3LjIyNTEgMzcuOTQzNCA1Ni43MDk0IDM1LjQxNTJDNTYuMTkzOCAzMi44ODcgNTMuNzE3NCAzMS4yNTM3IDUxLjE3ODQgMzEuNzY3MUM0OC42MzkzIDMyLjI4MDYgNDYuOTk4OSAzNC43NDYzIDQ3LjUxNDYgMzcuMjc0NUM0OC4wMzAyIDM5LjgwMjYgNTAuNTA2NiA0MS40MzU5IDUzLjA0NTcgNDAuOTIyNVoiIGZpbGw9IiMwMzM3NkIiLz4KPHBhdGggZD0iTTY5LjUyMDkgMzcuNTkwN0M3Mi4wNiAzNy4wNzczIDczLjcwMDMgMzQuNjExNiA3My4xODQ3IDMyLjA4MzRDNzIuNjY5MSAyOS41NTUyIDcwLjE5MjcgMjcuOTIxOSA2Ny42NTM2IDI4LjQzNTNDNjUuMTE0NSAyOC45NDg4IDYzLjQ3NDIgMzEuNDE0NSA2My45ODk5IDMzLjk0MjdDNjQuNTA1NSAzNi40NzA5IDY2Ljk4MTggMzguMTA0MSA2OS41MjA5IDM3LjU5MDdaIiBmaWxsPSIjMDMzNzZCIi8+CjxkZWZzPgo8cGF0aCBpZD0ic3Ryb2tlMF81MjJfMzAxIiBkPSJNMjEuNzg4NiAxOC4wNjc1QzE2LjYwNDIgMTkuMTY0NyAxMy41ODExIDIzLjEzNDMgMTQuNTMzMiAyNy41OTQzTDIxLjA2MTkgNTguMTc3N0MyMi4wMTQgNjIuNjM3NyAyNi4zOTcyIDY1LjAzOTcgMzAuODQxIDY0LjA5OTJMMzEuNTgxNyA2My45NDI1TDUyLjMxOTQgNTkuNTUzNUw4MC40NjM1IDUzLjU5N0M4NS42NDc5IDUyLjQ5OTcgODguNjcxIDQ4LjUzMDIgODcuNzE4OSA0NC4wNzAxTDgxLjE5MDIgMTMuNDg2OEM4MC4yMzgxIDkuMDI2NyA3NS44NTQ4IDYuNjI0NjkgNzAuNjcwNCA3LjcyMTk0TDIxLjc4ODYgMTguMDY3NVoiLz4KPC9kZWZzPgo8L3N2Zz4K" alt="智序遊 SmartQPass 標誌" class="w-12 h-12 object-contain">
-        </div>
-        <h1 class="font-display text-[3em] leading-none font-extrabold tracking-[0.05em] text-light-on-primary drop-shadow-sm">智序遊</h1>
-      </div>
-      <p data-design-text-token="title-md" class="font-title text-title-md font-thin tracking-[0.25em] text-light-on-primary px-gutter-md py-1">－讓排隊更有序，時間更自由－</p>
-    </header>
+    <!-- Top Mascot & Brand Hero Spacer (背景圖由 .login-shell CSS 繪製，此區塊依比例佔位) -->
+    <header class="login-hero" aria-label="智序遊品牌主視覺"></header>
 
-    <!-- ==================== 浮動登入／註冊卡片 ==================== -->
-    <main class="relative z-10 w-full rounded-xl bg-light-surface-container-lowest/95 backdrop-blur-md border border-outline-variant p-gutter-xl shadow-lg flex flex-col gap-gutter-lg my-gutter-lg">
-      <!-- 頁籤切換：會員登入 / 立即註冊 -->
-      <div role="tablist" aria-label="登入或註冊" class="grid grid-cols-2 rounded-full bg-light-surface-container-high p-gutter-xs">
-        <button id="tab-login" role="tab" aria-selected="true" type="button" onclick="switchAuthTab('login')" class="rounded-full bg-light-primary text-white font-bold py-gutter-sm px-gutter-md font-label text-label-lg transition-colors duration-state-change">
-          <span data-design-text-token="label-lg">會員登入</span>
-        </button>
-        <button id="tab-register" role="tab" aria-selected="false" type="button" onclick="switchAuthTab('register')" class="rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-md font-label text-label-lg transition-colors duration-state-change">
-          <span data-design-text-token="label-lg">立即註冊</span>
-        </button>
-      </div>
-
-      <!-- 登入／註冊表單區塊 -->
-      <form id="auth-form" class="flex flex-col gap-gutter-md">
-        <!-- 姓名欄位 (僅「立即註冊」模式顯示) -->
-        <div id="register-name-field" hidden class="flex flex-col gap-gutter-xs w-full">
-          <label for="auth-name" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-gutter-sm">名稱</label>
-          <input id="auth-name" type="text" placeholder="王小明" class="w-full rounded-full border border-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-primary-container">
+    <!-- Main Floating White Auth Card -->
+    <main class="auth-main">
+      <section class="auth-card">
+        <!-- Segmented Switcher: 會員登入 / 立即註冊 -->
+        <div role="tablist" aria-label="登入或註冊切換" class="auth-tabs">
+          <button type="button" role="tab" id="tab-login" aria-selected="true" onclick="switchAuthMode('login')" class="auth-tab">會員登入</button>
+          <button type="button" role="tab" id="tab-register" aria-selected="false" onclick="switchAuthMode('register')" class="auth-tab">立即註冊</button>
         </div>
 
-        <!-- 手機號碼欄位 (僅「立即註冊」模式顯示) -->
-        <div id="register-phone-field" hidden class="flex flex-col gap-gutter-xs w-full">
-          <label for="auth-phone" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-gutter-sm">手機號碼</label>
-          <input id="auth-phone" type="tel" placeholder="0912-345-678" class="w-full rounded-full border border-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-primary-container">
-        </div>
+        <!-- Form Fields -->
+        <form id="auth-form" class="auth-form">
+          <!-- 姓名欄位 (僅「立即註冊」模式顯示) -->
+          <div id="register-name-field" hidden class="auth-field">
+            <label for="auth-name" class="auth-label">名稱</label>
+            <input id="auth-name" type="text" placeholder="王小明" class="auth-input">
+          </div>
 
-        <!-- Email 欄位 -->
-        <div class="flex flex-col gap-gutter-xs w-full">
-          <label for="auth-email" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-gutter-sm">電子信箱 Email</label>
-          <input id="auth-email" type="email" required value="ming.wang@example.tw" placeholder="name@example.tw" class="w-full rounded-full border border-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-primary-container">
-        </div>
+          <!-- 手機號碼欄位 (僅「立即註冊」模式顯示) -->
+          <div id="register-phone-field" hidden class="auth-field">
+            <label for="auth-phone" class="auth-label">手機號碼</label>
+            <input id="auth-phone" type="tel" placeholder="0912-345-678" class="auth-input">
+          </div>
 
-        <!-- 密碼欄位 (含右側顯示/隱藏按鈕) -->
-        <div class="flex flex-col gap-gutter-xs w-full">
-          <label for="auth-password" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-gutter-sm">密碼</label>
-          <div class="relative flex items-center">
-            <input id="auth-password" type="password" required value="12345678" placeholder="請輸入至少 8 碼密碼" class="w-full rounded-full border border-outline-variant bg-light-surface-container-lowest pl-gutter-lg pr-12 py-gutter-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-primary-container">
-            <button type="button" onclick="togglePassword()" aria-label="顯示或隱藏密碼" class="absolute right-4 text-light-on-surface-variant hover:text-light-primary p-1 flex items-center">
-              <span id="eye-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
-            </button>
+          <label class="auth-field">
+            <span class="auth-label">電子信箱 Email</span>
+            <input id="auth-email" type="email" required value="ming.wang@example.tw" placeholder="請輸入您的電子信箱" class="auth-input">
+          </label>
+
+          <div class="auth-field">
+            <label for="auth-password" class="auth-label">密碼</label>
+            <div class="auth-input-wrap">
+              <input id="auth-password" type="password" required value="SmartQ2027" placeholder="請輸入至少 8 碼密碼" class="auth-input">
+              <button type="button" onclick="togglePassword()" aria-label="顯示或隱藏密碼" class="auth-eye-btn">
+                <span id="eye-icon" class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="forgot-row" class="flex justify-end">
+            <a href="forget_email.html" class="auth-link">忘記密碼？</a>
+          </div>
+
+          <button id="btn-submit-auth" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="auth-btn-primary">
+            <span id="primary-cta-text">登入</span>
+          </button>
+        </form>
+
+        <!-- 信箱未驗證提示與重寄驗證信區塊 (註冊或未驗證登入時顯示) -->
+        <div id="verify-banner" hidden class="rounded-lg bg-tertiary-container/70 border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs text-on-tertiary-container">
+          <p id="verify-banner-text" class="font-body text-body-sm">系統已寄出 Email 驗證信，請至信箱點擊驗證連結後再登入。</p>
+          <div class="flex items-center justify-between pt-1">
+            <button id="btn-resend-verify" type="button" class="font-label text-label-sm text-light-primary hover:underline">重新寄送驗證信</button>
+            <a href="index.html" class="font-label text-label-sm text-light-on-surface hover:underline">先以訪客預覽 →</a>
           </div>
         </div>
 
-        <!-- 忘記密碼連結 -->
-        <div class="flex items-center justify-end">
-          <a href="forget_email.html" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary hover:underline">忘記密碼？</a>
-        </div>
+        <!-- Divider -->
+        <div class="auth-divider">或使用快速登入</div>
 
-        <!-- 主要送出按鈕：登入 / 註冊完成 (背景 #0029AB，具備 hover/active 點擊微縮互動) -->
-        <a id="btn-submit-auth" href="index.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center rounded-full bg-[#0029AB] text-white font-bold px-gutter-xl py-gutter-md font-label text-label-lg shadow-md transition-all duration-state-change ease-state-change hover:bg-[#001F85] hover:shadow-lg active:bg-[#001A70] active:scale-95 cursor-pointer">
-          <span id="submit-label" data-design-text-token="label-lg">登入</span>
-        </a>
-      </form>
+        <!-- 登入錯誤提示訊息區 (預設隱藏) -->
+        <p id="auth-error" hidden role="alert" class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm font-body text-body-sm text-center"></p>
 
-      <!-- 信箱未驗證提示與重寄驗證信區塊 (註冊或未驗證登入時顯示) -->
-      <div id="verify-banner" hidden class="rounded-lg bg-tertiary-container/70 border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs text-on-tertiary-container">
-        <p id="verify-banner-text" class="font-body text-body-sm">系統已寄出 Email 驗證信，請至信箱點擊驗證連結後再登入。</p>
-        <div class="flex items-center justify-between pt-1">
-          <button id="btn-resend-verify" type="button" class="font-label text-label-sm text-light-primary hover:underline">重新寄送驗證信</button>
-          <a href="index.html" class="font-label text-label-sm text-light-on-surface hover:underline">先以訪客預覽 →</a>
-        </div>
-      </div>
-
-      <!-- 分隔線：或使用快速登入 -->
-      <div class="flex items-center gap-gutter-md">
-        <div class="h-px flex-1 bg-outline-variant"></div>
-        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">或使用快速登入</span>
-        <div class="h-px flex-1 bg-outline-variant"></div>
-      </div>
-
-      <!-- 登入錯誤提示訊息區 (預設隱藏) -->
-      <p id="auth-error" hidden role="alert" class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm font-body text-body-sm text-center"></p>
-
-      <!-- Google 一鍵登入按鈕 (觸發 Firebase Google 驗證，成功後跳轉 ./index.html) -->
-      <button id="btn-google-login" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-surface-container-lowest border border-outline text-light-on-surface px-gutter-xl py-gutter-md font-label text-label-lg transition-all duration-state-change hover:bg-light-surface-container-low active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed">
-        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTYuMTIyNDQgNC45MDkxOFY3LjIzMjg4SDkuNDE3NDRDOS4yNzI3NSA3Ljk4MDE1IDguODM4NTkgOC42MTI5MSA4LjE4NzM4IDkuMDM4MzlMMTAuMTc0NCAxMC41NDkzQzExLjMzMjEgOS41MDIwNyAxMiA3Ljk2Mzg0IDEyIDYuMTM2NTRDMTIgNS43MTExIDExLjk2MTEgNS4zMDE5NCAxMS44ODg3IDQuOTA5MjdMNi4xMjI0NCA0LjkwOTE4WiIgZmlsbD0iIzQyODVGNCIvPgo8cGF0aCBkPSJNMi42OTEyIDcuMTQyMDlMMi4yNDMwNSA3LjQ3ODI2TDAuNjU2NzM4IDguNjg5MjFDMS42NjQxNyAxMC42NDc0IDMuNzI4OTcgMTIuMDAwMiA2LjEyMjMxIDEyLjAwMDJDNy43NzUzMyAxMi4wMDAyIDkuMTYxMjIgMTEuNDY1NiAxMC4xNzQzIDEwLjU0OTJMOC4xODcyNSA5LjAzODI5QzcuNjQxNzkgOS4zOTgyOCA2Ljk0NjA0IDkuNjE2NTMgNi4xMjIzMSA5LjYxNjUzQzQuNTMwNDYgOS42MTY1MyAzLjE3Nzk4IDguNTYzNzggMi42OTM3MSA3LjE0NTU1TDIuNjkxMiA3LjE0MjA5WiIgZmlsbD0iIzM0QTg1MyIvPgo8cGF0aCBkPSJNMC42NTY3MzQgMy4zMTEwNEMwLjIzOTMxIDQuMTE4MjkgMCA1LjAyOTIzIDAgNi4wMDAxNEMwIDYuOTcxMDUgMC4yMzkzMSA3Ljg4MjAxIDAuNjU2NzM0IDguNjg5MjhDMC42NTY3MzQgOC42OTQ2NyAyLjY5MzkgNy4xNDAxMyAyLjY5MzkgNy4xNDAxM0MyLjU3MTQ1IDYuNzgwMTMgMi40OTkwNyA2LjM5ODM0IDIuNDk5MDcgNi4wMDAxQzIuNDk5MDcgNS42MDE4NSAyLjU3MTQ1IDUuMjIwMDEgMi42OTM5IDQuODYwMDJMMC42NTY3MzQgMy4zMTEwNFoiIGZpbGw9IiNGQkJDMDUiLz4KPHBhdGggZD0iTTYuMTIyNDUgMi4zODkxNEM3LjAyNDEgMi4zODkxNCA3LjgyNTYgMi42OTQ1OSA4LjQ2NTY3IDMuMjgzN0wxMC4yMTg5IDEuNTY1NTFDOS4xNTU4MiAwLjU5NDU5NCA3Ljc3NTUyIDAgNi4xMjI0NSAwQzMuNzI5MSAwIDEuNjY0MTcgMS4zNDczIDAuNjU2NzM4IDMuMzEwOThMMi42OTM4NCA0Ljg2MDFDMy4xNzgwNSAzLjQ0MTg4IDQuNTMwNTggMi4zODkxNCA2LjEyMjQ1IDIuMzg5MTRaIiBmaWxsPSIjRUE0MzM1Ii8+Cjwvc3ZnPgo=" alt aria-hidden="true" class="w-[21px] h-[21px] object-contain shrink-0">
-        <span id="google-login-label" data-design-text-token="label-lg">Google 一鍵登入</span>
-      </button>
+        <!-- Google OAuth Button -->
+        <button id="btn-google-login" type="button" class="auth-btn-google">
+          <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTYuMTIyNDQgNC45MDkxOFY3LjIzMjg4SDkuNDE3NDRDOS4yNzI3NSA3Ljk4MDE1IDguODM4NTkgOC42MTI5MSA4LjE4NzM4IDkuMDM4MzlMMTAuMTc0NCAxMC41NDkzQzExLjMzMjEgOS41MDIwNyAxMiA3Ljk2Mzg0IDEyIDYuMTM2NTRDMTIgNS43MTExIDExLjk2MTEgNS4zMDE5NCAxMS44ODg3IDQuOTA5MjdMNi4xMjI0NCA0LjkwOTE4WiIgZmlsbD0iIzQyODVGNCIvPgo8cGF0aCBkPSJNMi42OTEyIDcuMTQyMDlMMi4yNDMwNSA3LjQ3ODI2TDAuNjU2NzM4IDguNjg5MjFDMS42NjQxNyAxMC42NDc0IDMuNzI4OTcgMTIuMDAwMiA2LjEyMjMxIDEyLjAwMDJDNy43NzUzMyAxMi4wMDAyIDkuMTYxMjIgMTEuNDY1NiAxMC4xNzQzIDEwLjU0OTJMOC4xODcyNSA5LjAzODI5QzcuNjQxNzkgOS4zOTgyOCA2Ljk0NjA0IDkuNjE2NTMgNi4xMjIzMSA5LjYxNjUzQzQuNTMwNDYgOS42MTY1MyAzLjE3Nzk4IDguNTYzNzggMi42OTM3MSA3LjE0NTU1TDIuNjkxMiA3LjE0MjA5WiIgZmlsbD0iIzM0QTg1MyIvPgo8cGF0aCBkPSJNMC42NTY3MzQgMy4zMTEwNEMwLjIzOTMxIDQuMTE4MjkgMCA1LjAyOTIzIDAgNi4wMDAxNEMwIDYuOTcxMDUgMC4yMzkzMSA3Ljg4MjAxIDAuNjU2NzM0IDguNjg5MjhDMC42NTY3MzQgOC42OTQ2NyAyLjY5MzkgNy4xNDAxMyAyLjY5MzkgNy4xNDAxM0MyLjU3MTQ1IDYuNzgwMTMgMi40OTkwNyA2LjM5ODM0IDIuNDk5MDcgNi4wMDAxQzIuNDk5MDcgNS42MDE4NSAyLjU3MTQ1IDUuMjIwMDEgMi42OTM5IDQuODYwMDJMMC42NTY3MzQgMy4zMTEwNFoiIGZpbGw9IiNGQkJDMDUiLz4KPHBhdGggZD0iTTYuMTIyNDUgMi4zODkxNEM3LjAyNDEgMi4zODkxNCA3LjgyNTYgMi42OTQ1OSA4LjQ2NTY3IDMuMjgzN0wxMC4yMTg5IDEuNTY1NTFDOS4xNTU4MiAwLjU5NDU5NCA3Ljc3NTUyIDAgNi4xMjI0NSAwQzMuNzI5MSAwIDEuNjY0MTcgMS4zNDczIDAuNjU2NzM4IDMuMzEwOThMMi42OTM4NCA0Ljg2MDFDMy4xNzgwNSAzLjQ0MTg4IDQuNTMwNTggMi4zODkxNCA2LjEyMjQ1IDIuMzg5MTRaIiBmaWxsPSIjRUE0MzM1Ii8+Cjwvc3ZnPgo=" alt="Google" class="auth-google-icon">
+          <span id="google-login-label">Google 一鍵登入</span>
+        </button>
+      </section>
     </main>
 
-    <!-- ==================== 頁尾服務條款提示 ==================== -->
-    <footer class="relative z-10 text-center">
-      <p data-design-text-token="body-sm" class="inline-block font-body text-body-sm text-light-on-primary bg-light-secondary/60 backdrop-blur-sm rounded-full px-gutter-md py-gutter-xs">登入即表示同意智序遊服務條款與隱私權政策</p>
+    <!-- Bottom Legal Notice Pill -->
+    <footer class="auth-footer">
+      <p class="auth-legal">登入即表示同意智序遊服務條款與隱私權政策</p>
     </footer>
   </div>
 
-  <!-- ==================== 頁面互動邏輯 (密碼顯示切換 / 登入註冊頁籤切換) ==================== -->
   <script>
-    // 切換密碼欄位明碼／隱藏狀態
-    function togglePassword() {
-      var input = document.getElementById('auth-password');
-      var icon = document.getElementById('eye-icon');
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.textContent = 'visibility_off';
-      } else {
-        input.type = 'password';
-        icon.textContent = 'visibility';
-      }
+    // 切換登入 / 註冊：只更新 aria-selected，樣式由 .auth-tab[aria-selected="true"] 自動套用
+    function switchAuthMode(mode) {
+      var isRegister = mode === 'register';
+      document.getElementById('tab-login').setAttribute('aria-selected', String(!isRegister));
+      document.getElementById('tab-register').setAttribute('aria-selected', String(isRegister));
+      document.getElementById('register-name-field').hidden = !isRegister;
+      document.getElementById('register-phone-field').hidden = !isRegister;
+      document.getElementById('forgot-row').hidden = isRegister;
+      document.getElementById('primary-cta-text').textContent = isRegister ? '註冊並開始使用' : '登入';
     }
 
-    // 切換「會員登入」與「立即註冊」表單狀態
-    function switchAuthTab(mode) {
-      var tabLogin = document.getElementById('tab-login');
-      var tabReg = document.getElementById('tab-register');
-      var nameField = document.getElementById('register-name-field');
-      var phoneField = document.getElementById('register-phone-field');
-      var submitLabel = document.getElementById('submit-label');
-      if (mode === 'register') {
-        tabReg.setAttribute('aria-selected', 'true');
-        tabLogin.setAttribute('aria-selected', 'false');
-        tabReg.className = 'rounded-full bg-light-primary text-white font-bold py-gutter-sm px-gutter-md font-label text-label-lg transition-colors duration-state-change';
-        tabLogin.className = 'rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-md font-label text-label-lg transition-colors duration-state-change';
-        nameField.hidden = false;
-        phoneField.hidden = false;
-        submitLabel.textContent = '註冊完成';
-      } else {
-        tabLogin.setAttribute('aria-selected', 'true');
-        tabReg.setAttribute('aria-selected', 'false');
-        tabLogin.className = 'rounded-full bg-light-primary text-white font-bold py-gutter-sm px-gutter-md font-label text-label-lg transition-colors duration-state-change';
-        tabReg.className = 'rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-md font-label text-label-lg transition-colors duration-state-change';
-        nameField.hidden = true;
-        phoneField.hidden = true;
-        submitLabel.textContent = '登入';
-      }
+    function togglePassword() {
+      var input = document.getElementById('auth-password');
+      var isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      document.getElementById('eye-icon').textContent = isHidden ? 'visibility_off' : 'visibility';
     }
   </script>
 
-  <!-- ==================== Firebase 與登入註冊整合模組 ==================== -->
+  <!-- Firebase 與登入註冊整合模組 -->
   <script type="module">
     import { isFirebaseConfigured, getFirebaseServices } from './js/firebase-config.js';
     import {

@@ -27,14 +27,14 @@
         </div>
       </div>
       <a href="all_my_tickets.html" class="inline-flex items-center gap-gutter-xs rounded-full bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs font-label text-label-sm">
-        <span class="inline-block w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+        <!-- <span class="inline-block w-2 h-2 rounded-full bg-success" aria-hidden="true"></span> -->
         <span id="header-ticket-count" data-design-text-token="label-sm">5張準備進場</span>
       </a>
     </header>
 
     <!-- Main Content -->
     <main class="flex-1 flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
-      <div id="demo-mode-banner"></div>
+      
       <!-- Search Bar -->
       <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
         <span class="sr-only">搜尋攤商或問 AI 助理</span>
@@ -76,6 +76,7 @@
             <span>我的收藏</span>
           </a>
         </div>
+        <div id="demo-mode-banner" class="h-[90px]"></div>
         <div id="booth-directory-list" class="flex flex-col gap-gutter-md">
           <!-- 預設靜態呈現 5 家熱門廠商卡片（JS 載入後會同步綁定即時資料與收藏狀態） -->
           <article data-component-id="card-action" class="rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
@@ -295,7 +296,12 @@
     window.__smartqModuleLoaded = true;
     import {
       BOOTHS_DATA,
+      DEFAULT_EXHIBITION_ID,
       getTickets,
+      fetchMyTickets,
+      fetchExhibitionStores,
+      hasApiSession,
+      hasTicketWithin24Hours,
       isFavorite,
       toggleFavorite,
       pad4
@@ -310,9 +316,115 @@
     renderTabbar('home');
     renderDemoBanner('demo-mode-banner');
 
-    function renderActiveQueue() {
-      const tickets = getTickets().filter((t) => t.status === 'upcoming');
-      document.getElementById('header-ticket-count').textContent = `${tickets.length}張準備進場`;
+    let liveBoothsCache = [...BOOTHS_DATA];
+
+    async function renderHeaderTicketCarousel(fallbackTickets, { preferTickets = false } = {}) {
+      const el = document.getElementById('header-ticket-count');
+      if (!el) return;
+
+      let labels = [];
+      const ticketList = Array.isArray(fallbackTickets) ? fallbackTickets : [];
+
+      if (preferTickets) {
+        labels = ticketList
+          .filter((t) => t.myNumber - t.currentNumber < 6)
+          .map((t) => `${String(t.boothName || '').trim().slice(0, 3)} 準備進場`)
+          .filter((text) => text.trim().length > 0);
+      }
+
+      if (!preferTickets && labels.length === 0) {
+        try {
+          const res = await fetch('all_my_tickets.html');
+          if (res.ok) {
+            const html = await res.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const cards = doc.querySelectorAll('a[data-component-id="card-elevated"]');
+            cards.forEach((card) => {
+              const pList = Array.from(card.querySelectorAll('p'));
+              const myLabel = pList.find((p) => p.textContent.trim() === '個人牌號');
+              const currLabel = pList.find((p) => p.textContent.trim() === '目前跳號');
+              const myNum = parseInt(myLabel?.nextElementSibling?.textContent.trim() || '', 10);
+              const currNum = parseInt(currLabel?.nextElementSibling?.textContent.trim() || '', 10);
+              if (!Number.isNaN(myNum) && !Number.isNaN(currNum) && myNum - currNum < 6) {
+                const title = card.querySelector('h2')?.textContent.trim() || '';
+                const prefix = title.slice(0, 3);
+                if (prefix) labels.push(`${prefix} 準備進場`);
+              }
+            });
+          }
+        } catch (_) {
+          // file:// 環境下 fetch 可能被 CORS 阻擋，改用 store.js 資料作為備援
+        }
+      }
+
+      if (labels.length === 0 && ticketList.length > 0) {
+        labels = ticketList
+          .filter((t) => t.myNumber - t.currentNumber < 6)
+          .map((t) => `${String(t.boothName || '').trim().slice(0, 3)} 準備進場`)
+          .filter((text) => text.trim().length > 0);
+      }
+
+      if (labels.length === 0) {
+        if (el._tickerTimer) {
+          clearInterval(el._tickerTimer);
+          el._tickerTimer = null;
+        }
+        el._lastLabelsKey = '';
+        el.className = '';
+        el.textContent = `${ticketList.length}張準備進場`;
+        return;
+      }
+
+      const nextKey = labels.join('|');
+      if (el._lastLabelsKey === nextKey && el._tickerTimer) {
+        return;
+      }
+      el._lastLabelsKey = nextKey;
+
+      if (el._tickerTimer) {
+        clearInterval(el._tickerTimer);
+        el._tickerTimer = null;
+      }
+
+      // 至少保留 3 張 <span> 垂直排列，並在尾端重複第 1 張實現無縫上下翻頁輪播
+      const slides =
+        labels.length === 1
+          ? [labels[0], labels[0], labels[0]]
+          : [...labels, labels[0]];
+
+      el.className = 'inline-block h-[20px] overflow-hidden align-middle';
+      el.innerHTML = `
+        <span data-ticker-track class="flex flex-col transition-transform duration-500 ease-in-out">
+          ${slides
+            .map(
+              (text) =>
+                `<span class="block h-[20px] leading-[20px] whitespace-nowrap">${text}</span>`
+            )
+            .join('')}
+        </span>
+      `;
+
+      const track = el.querySelector('[data-ticker-track]');
+      let idx = 0;
+
+      track.addEventListener('transitionend', () => {
+        if (idx >= slides.length - 1) {
+          track.classList.remove('transition-transform', 'duration-500', 'ease-in-out');
+          idx = 0;
+          track.style.transform = 'translateY(0px)';
+          void track.offsetHeight;
+          track.classList.add('transition-transform', 'duration-500', 'ease-in-out');
+        }
+      });
+
+      el._tickerTimer = setInterval(() => {
+        idx += 1;
+        track.style.transform = `translateY(-${idx * 20}px)`;
+      }, 2500);
+    }
+
+    function renderActiveQueueList(tickets, { preferTickets = false } = {}) {
+      renderHeaderTicketCarousel(tickets, { preferTickets });
       const container = document.getElementById('active-queue-card');
 
       if (tickets.length === 0) {
@@ -329,7 +441,9 @@
       }
 
       const t = tickets[0];
-      const waitCount = Math.max(0, t.myNumber - t.currentNumber);
+      const waitCount = t.waitingAhead !== undefined
+        ? Math.max(0, Number(t.waitingAhead))
+        : Math.max(0, t.myNumber - t.currentNumber);
       container.innerHTML = `
         <a href="ticket_detail.html?id=${encodeURIComponent(t.id)}" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="block rounded-xl bg-light-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm">
           <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
@@ -338,7 +452,7 @@
               <h3 class="font-title text-title-lg text-light-on-surface truncate">${t.boothName}</h3>
             </div>
             <span data-component-id="badge-numeric" role="status" class="inline-flex items-center justify-center rounded-full bg-error-container text-on-error-container px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums shrink-0">
-              前方 ${String(waitCount).padStart(2, '0')} 組
+              等待 ${String(waitCount).padStart(2, '0')} 組
             </span>
           </div>
           <div class="flex items-end justify-between gap-gutter-md pt-gutter-sm border-t border-dashed border-outline">
@@ -355,17 +469,77 @@
       `;
     }
 
+    let livePollTimer = null;
+
+    function updateLivePollingState(tickets) {
+      const shouldPoll = hasTicketWithin24Hours(tickets);
+      if (shouldPoll && !livePollTimer) {
+        livePollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            syncLiveStatus();
+          }
+        }, 15000);
+      } else if (!shouldPoll && livePollTimer) {
+        clearInterval(livePollTimer);
+        livePollTimer = null;
+      }
+    }
+
+    function renderActiveQueue() {
+      const tickets = getTickets().filter((t) => t.status === 'upcoming');
+      renderActiveQueueList(tickets, { preferTickets: hasApiSession() });
+      updateLivePollingState(tickets);
+    }
+
+    async function syncLiveStatus() {
+      let currentTickets = getTickets().filter((t) => t.status === 'upcoming');
+      try {
+        const { tickets, isDemo } = await fetchMyTickets({ tab: 'upcoming' });
+        currentTickets = tickets;
+        renderActiveQueueList(tickets, { preferTickets: !isDemo });
+      } catch (_) {
+        // 離線或未登入時維持本機資料
+      }
+      updateLivePollingState(currentTickets);
+
+      if (!hasApiSession() || !hasTicketWithin24Hours(currentTickets)) return;
+
+      try {
+        const stores = await fetchExhibitionStores(DEFAULT_EXHIBITION_ID);
+        if (stores.length > 0) {
+          const storeByNo = new Map(
+            stores
+              .filter((s) => s.storeNo)
+              .map((s) => [String(s.storeNo).toUpperCase(), s])
+          );
+          liveBoothsCache = BOOTHS_DATA.map((b) => {
+            const match = storeByNo.get(b.id.toUpperCase());
+            if (!match) return b;
+            return {
+              ...b,
+              name: match.name || b.name,
+              desc: match.introduction || b.desc,
+              currentNumber: Number(match.currentNumber ?? b.currentNumber)
+            };
+          });
+          renderDirectory(document.getElementById('home-search-input')?.value || '');
+        }
+      } catch (_) {
+        // 離線時維持 BOOTHS_DATA 備援
+      }
+    }
+
     function renderDirectory(query = '') {
       const listEl = document.getElementById('booth-directory-list');
       const q = query.trim().toLowerCase();
       const featuredIds = ['N814', 'BG-MAIN', 'M520', 'L1108', 'N602P'];
       const source = q
-        ? BOOTHS_DATA.filter((b) =>
+        ? liveBoothsCache.filter((b) =>
             b.id.toLowerCase().includes(q) ||
             b.name.toLowerCase().includes(q) ||
             b.desc.toLowerCase().includes(q)
           )
-        : BOOTHS_DATA.filter((b) => featuredIds.includes(b.id));
+        : liveBoothsCache.filter((b) => featuredIds.includes(b.id));
 
       if (source.length === 0) {
         listEl.innerHTML = `
@@ -423,10 +597,18 @@
 
     renderActiveQueue();
     renderDirectory();
+    syncLiveStatus();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && hasTicketWithin24Hours(getTickets())) {
+        syncLiveStatus();
+      }
+    });
 
     window.addEventListener('pageshow', () => {
       renderActiveQueue();
       renderDirectory(document.getElementById('home-search-input').value);
+      syncLiveStatus();
     });
   </script>
 </body>

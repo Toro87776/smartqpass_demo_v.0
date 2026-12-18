@@ -106,12 +106,12 @@ export function renderDemoBanner(containerId) {
   ];
 
   el.innerHTML = `
-    <div class="relative overflow-hidden rounded-xl border border-outline-variant shadow-sm" role="region" aria-label="廠商廣告Banner區">
-      <div data-banner-track class="flex transition-transform duration-500 ease-out">
+    <div class="relative h-full overflow-hidden rounded-xl border border-outline-variant shadow-sm" role="region" aria-label="廠商廣告Banner區">
+      <div data-banner-track class="flex h-full transition-transform duration-500 ease-out">
         ${slides
           .map(
             (slide, idx) => `
-          <div class="w-full shrink-0 ${slide.bg} text-white px-gutter-lg py-5 flex items-center justify-center min-h-[76px]" data-banner-slide="${idx}">
+          <div class="w-full h-full shrink-0 ${slide.bg} text-white px-gutter-lg flex items-center justify-center" data-banner-slide="${idx}">
             <span class="font-title text-title-md tracking-wide">${slide.label}</span>
           </div>
         `

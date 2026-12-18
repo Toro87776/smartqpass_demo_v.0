@@ -7,6 +7,23 @@
  */
 import { isFirebaseConfigured, getFirebaseServices } from './firebase-config.js';
 
+export const API_BASE_URL = 'https://smartqpass-api-e0enbzf8ege5dvg5.taiwannorth-01.azurewebsites.net';
+export const DEFAULT_EXHIBITION_ID = 1;
+export const TICKET_POLL_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export function isTicketWithin24Hours(ticket, now = Date.now()) {
+  if (!ticket || ticket.status !== 'upcoming') return false;
+  const createdAt = Number(ticket.createdAt);
+  if (!Number.isFinite(createdAt) || createdAt <= 0) return false;
+  const age = now - createdAt;
+  return age >= 0 && age < TICKET_POLL_WINDOW_MS;
+}
+
+export function hasTicketWithin24Hours(tickets = getTickets(), now = Date.now()) {
+  if (!Array.isArray(tickets)) return false;
+  return tickets.some((t) => isTicketWithin24Hours(t, now));
+}
+
 export function pad4(num) {
   return String(Math.max(0, Number(num) || 0)).padStart(4, '0');
 }
@@ -73,6 +90,7 @@ export const BOOTHS_DATA = [
 
 const STORAGE_KEYS = {
   user: 'smartqpass_v1_user',
+  authTokens: 'smartqpass_v1_auth_tokens',
   favorites: 'smartqpass_v1_favorites',
   tickets: 'smartqpass_v1_tickets',
   pendingScan: 'smartqpass_v1_pending_scan',
@@ -185,6 +203,109 @@ export function getBoothById(id) {
   return BOOTHS_DATA.find((b) => b.id.toUpperCase() === upper) || null;
 }
 
+export function getAuthTokens() {
+  return readJson(STORAGE_KEYS.authTokens, null);
+}
+
+export function setAuthTokens(tokens) {
+  if (!tokens) {
+    clearAuthTokens();
+    return;
+  }
+  writeJson(STORAGE_KEYS.authTokens, {
+    accessToken: tokens.accessToken || '',
+    accessTokenExpiresAt: tokens.accessTokenExpiresAt || null,
+    refreshToken: tokens.refreshToken || '',
+    refreshTokenExpiresAt: tokens.refreshTokenExpiresAt || null
+  });
+}
+
+export function clearAuthTokens() {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.authTokens);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function hasApiSession() {
+  const tokens = getAuthTokens();
+  return Boolean(tokens && tokens.accessToken);
+}
+
+let refreshPromise = null;
+
+async function refreshAccessToken() {
+  if (refreshPromise) return refreshPromise;
+  const tokens = getAuthTokens();
+  if (!tokens || !tokens.refreshToken) {
+    clearAuthTokens();
+    return null;
+  }
+
+  refreshPromise = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: tokens.refreshToken })
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.success || !payload?.data?.accessToken) {
+        clearAuthTokens();
+        return null;
+      }
+      setAuthTokens(payload.data);
+      return payload.data.accessToken;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
+
+/**
+ * 統一呼叫 SmartQPass 後端 API（自動帶入 Bearer Token，遇 401 自動嘗試 Refresh）
+ */
+export async function apiRequest(path, options = {}) {
+  const { method = 'GET', body, headers = {}, auth = true, retryOn401 = true } = options;
+  const tokens = getAuthTokens();
+  const reqHeaders = { ...headers };
+
+  if (body !== undefined && !reqHeaders['Content-Type']) {
+    reqHeaders['Content-Type'] = 'application/json';
+  }
+  if (auth && tokens?.accessToken) {
+    reqHeaders.Authorization = `Bearer ${tokens.accessToken}`;
+  }
+
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers: reqHeaders,
+    body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined
+  });
+
+  if (res.status === 401 && auth && retryOn401 && tokens?.refreshToken) {
+    const newAccessToken = await refreshAccessToken();
+    if (newAccessToken) {
+      return apiRequest(path, { ...options, retryOn401: false });
+    }
+  }
+
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload?.success) {
+    const err = new Error(payload?.message || `API 請求失敗 (${res.status})`);
+    err.status = res.status;
+    err.code = payload?.code || 'API_ERROR';
+    throw err;
+  }
+
+  return payload.data;
+}
+
 export function getUser() {
   return readJson(STORAGE_KEYS.user, DEFAULT_USER);
 }
@@ -194,6 +315,15 @@ export function setUser(user) {
 }
 
 export function logoutUser() {
+  const tokens = getAuthTokens();
+  if (tokens?.refreshToken) {
+    fetch(`${API_BASE_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: tokens.refreshToken })
+    }).catch(() => {});
+  }
+  clearAuthTokens();
   writeJson(STORAGE_KEYS.user, null);
 }
 
@@ -215,6 +345,85 @@ export function toggleFavorite(boothId) {
 
 export function getTickets() {
   return readJson(STORAGE_KEYS.tickets, DEFAULT_TICKETS);
+}
+
+function mapApiTicketStatus(statusCode) {
+  if (statusCode === 2) return 'used';
+  if (statusCode === 3 || statusCode === 4 || statusCode === 5) return 'cancelled';
+  return 'upcoming';
+}
+
+export function mapApiTicket(t) {
+  const myNumber = Number(t.ticketNumber ?? 0);
+  const currentNumber = Number(t.currentNumber ?? 0);
+  const createdTs = t.createdAt ? new Date(t.createdAt).getTime() : Date.now();
+  const createdDate = new Date(createdTs);
+  const hh = String(createdDate.getHours()).padStart(2, '0');
+  const mm = String(createdDate.getMinutes()).padStart(2, '0');
+
+  return {
+    id: String(t.ticketId),
+    ticketId: t.ticketId,
+    storeId: t.storeId,
+    boothId: t.storeNo || String(t.storeId || ''),
+    boothName: t.storeName || '',
+    myNumber,
+    currentNumber,
+    waitingAhead: Number(t.waitingAhead ?? Math.max(0, myNumber - currentNumber)),
+    isCalled: Boolean(t.isCalled),
+    status: mapApiTicketStatus(t.status),
+    statusText: t.statusText || '',
+    exhibitionId: t.exhibitionId,
+    exhibitionName: t.exhibitionName || '',
+    isFavorite: Boolean(t.isFavorite),
+    issuedAt: `${hh}:${mm}`,
+    createdAt: createdTs,
+    isDemo: false
+  };
+}
+
+/**
+ * 從後端 GET /api/tickets/mine 取得使用者的整理券清單（若未登入則回退至本機資料）
+ */
+export async function fetchMyTickets({ tab = 'upcoming', exhibitionId } = {}) {
+  if (!hasApiSession()) {
+    const local = getTickets();
+    const filtered = tab === 'upcoming' ? local.filter((t) => t.status === 'upcoming') : local;
+    return { tickets: filtered, isDemo: true, authenticated: false };
+  }
+
+  try {
+    const params = new URLSearchParams();
+    if (tab !== undefined && tab !== null) params.set('tab', String(tab));
+    if (exhibitionId !== undefined && exhibitionId !== null) params.set('exhibitionId', String(exhibitionId));
+    const query = params.toString();
+    const data = await apiRequest(`/api/tickets/mine${query ? `?${query}` : ''}`);
+    const mapped = Array.isArray(data) ? data.map(mapApiTicket) : [];
+
+    if (tab === 'upcoming' && exhibitionId === undefined) {
+      const existing = getTickets().filter((t) => t.status !== 'upcoming' && !t.isDemo);
+      writeJson(STORAGE_KEYS.tickets, [...mapped, ...existing]);
+    }
+
+    return { tickets: mapped, isDemo: false, authenticated: true };
+  } catch (err) {
+    if (err.status === 401) {
+      clearAuthTokens();
+    }
+    const local = getTickets();
+    const filtered = tab === 'upcoming' ? local.filter((t) => t.status === 'upcoming') : local;
+    return { tickets: filtered, isDemo: true, authenticated: false, error: err };
+  }
+}
+
+export async function fetchExhibitions() {
+  const data = await apiRequest('/api/exhibitions', { auth: false });
+  return Array.isArray(data) ? data : [];
+}
+
+export async function fetchExhibitionStores(exhibitionId = DEFAULT_EXHIBITION_ID) {
+  const data = await apiRequest(`/api/exhibitions/${encodeURIComponent(exhibitionId)}/stores`);
+  return Array.isArray(data) ? data : [];
 }
 
 export function getTicketById(ticketId) {
@@ -288,10 +497,40 @@ export function getResetEmail() {
   return readJson(STORAGE_KEYS.resetEmail, 'ming.wang@example.tw');
 }
 
+function mapApiAccountToUser(account, fallbackEmail = '') {
+  return {
+    uid: String(account?.accountId ?? ''),
+    displayName: account?.displayName || fallbackEmail.split('@')[0] || '會員',
+    email: account?.email || fallbackEmail,
+    memberSerial: account?.userNo || String(account?.accountId || '').padStart(6, '0'),
+    exhibitionId: account?.exhibitionId ?? null,
+    exhibitionName: account?.exhibitionName ?? null,
+    emailVerified: true,
+    provider: 'smartqpass',
+    isDemo: false
+  };
+}
+
 /**
- * Auth Operations (Firebase when configured, otherwise clearly marked Demo Adapter)
+ * Auth Operations (SmartQPass API / Firebase when configured, otherwise Demo Adapter)
  */
 export async function loginWithEmail(email, password) {
+  try {
+    const data = await apiRequest('/api/auth/login', {
+      method: 'POST',
+      body: { email, password },
+      auth: false
+    });
+    setAuthTokens(data);
+    const mapped = mapApiAccountToUser(data.account, email);
+    setUser(mapped);
+    return mapped;
+  } catch (err) {
+    if (email !== DEFAULT_USER.email && err.status && err.status < 500) {
+      throw err;
+    }
+  }
+
   if (isFirebaseConfigured()) {
     const sdk = await getFirebaseServices();
     const cred = await sdk.authMod.signInWithEmailAndPassword(sdk.auth, email, password);
@@ -324,6 +563,28 @@ export async function loginWithEmail(email, password) {
 }
 
 export async function registerWithEmail(name, email, password, phone = '') {
+  try {
+    const data = await apiRequest('/api/auth/register', {
+      method: 'POST',
+      body: {
+        displayName: name || email.split('@')[0],
+        email,
+        password,
+        phone: phone || null
+      },
+      auth: false
+    });
+    setAuthTokens(data);
+    const mapped = mapApiAccountToUser(data.account, email);
+    mapped.phone = phone;
+    setUser(mapped);
+    return mapped;
+  } catch (err) {
+    if (err.status && err.status < 500) {
+      throw err;
+    }
+  }
+
   if (isFirebaseConfigured()) {
     const sdk = await getFirebaseServices();
     const cred = await sdk.authMod.createUserWithEmailAndPassword(sdk.auth, email, password);

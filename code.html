@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>登入與註冊 — 智序遊 SmartQPass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    /* 登入頁背景：寬度 100% 流體適應 360px–440px，高度依原圖比例 (941:1672) 自動等比縮放 */
+    .login-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+      background-color: #0A5BC6; /* 圖片未覆蓋區域的底色，與圖片藍色銜接 */
+      background-image: url('./images/cover.bg.png');
+      background-repeat: no-repeat;
+      background-position: center top;
+      background-size: 100% auto; /* 寬度填滿、高度等比，不變形不裁切左右 */
+    }
+
+    /* 品牌主視覺佔位：高度隨寬度等比例縮放 (原稿 941 寬中佔 465 高)，確保企鵝與標題不被卡片遮住 */
+    .login-hero {
+      flex-shrink: 0;
+      width: 100%;
+      aspect-ratio: 941 / 465;
+    }
+  </style>
+
+  <!-- 登入頁元件樣式：統一使用 tailwind-config 的 design token -->
+  <style type="text/tailwindcss">
+    @layer components {
+      /* 版面區塊 */
+      .auth-main   { @apply relative z-10 flex-1 flex flex-col justify-center px-gutter-md; }
+      .auth-card   { @apply flex flex-col gap-gutter-md rounded-lg bg-light-surface-container-lowest p-gutter-lg shadow-2xl; }
+      .auth-footer { @apply relative z-10 flex justify-center shrink-0 px-gutter-md pt-gutter-sm; }
+      .auth-legal  { @apply rounded-full bg-darkblue/90 px-gutter-md py-gutter-xs text-center font-body text-[13px] leading-snug text-light-on-primary shadow-sm; }
+
+      /* 登入 / 註冊分頁：選中狀態由 aria-selected 驅動，JS 不需改 className */
+      .auth-tabs { @apply grid grid-cols-2 gap-1 rounded-full bg-light-surface p-1; }
+      .auth-tab  { @apply rounded-full px-4 py-gutter-xs font-label text-label-sm font-semibold text-light-on-surface-variant transition-colors duration-state-change; }
+      .auth-tab[aria-selected="true"] { @apply bg-light-primary text-light-on-primary; }
+
+      /* 表單 */
+      .auth-form  { @apply flex flex-col gap-gutter-sm; }
+      .auth-field { @apply flex flex-col gap-1; }
+      .auth-label { @apply px-1 font-label text-label-sm text-light-on-surface; }
+      .auth-input { @apply w-full rounded-full border border-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-primary-container; }
+      .auth-input-wrap  { @apply relative flex items-center; }
+      .auth-input-wrap .auth-input { @apply pr-12; }
+      .auth-eye-btn     { @apply absolute right-gutter-sm flex items-center justify-center text-light-on-surface-variant; }
+      .auth-eye-btn .material-symbols-outlined { @apply text-[22px]; }
+      .auth-link  { @apply font-label text-label-sm text-light-primary hover:underline; }
+
+      /* 按鈕 */
+      .auth-btn-primary { @apply block w-full rounded-full bg-btn-primary px-gutter-lg py-gutter-sm text-center font-label text-label-lg text-light-on-primary shadow-lg transition-colors duration-state-change cursor-pointer; }
+      .auth-btn-google  { @apply flex w-full items-center justify-center gap-gutter-xs rounded-full border border-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-xs font-label text-label-sm font-semibold text-light-on-surface shadow-sm transition-colors duration-state-change hover:bg-light-surface-container-low disabled:opacity-60 disabled:cursor-not-allowed; }
+      .auth-google-icon { @apply h-5 w-5 object-contain; }
+
+      /* 分隔線 */
+      .auth-divider { @apply flex items-center gap-gutter-xs font-body text-[13px] text-light-on-surface-variant; }
+      .auth-divider::before,
+      .auth-divider::after { @apply h-px flex-1 bg-outline-variant content-['']; }
+    }
+  </style>
+</head>
+<body class="bg-light-primary text-light-on-surface font-body antialiased m-0 p-0">
+  <div class="smartq-phone-frame login-shell" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Mascot & Brand Hero Spacer (背景圖由 .login-shell CSS 繪製，此區塊依比例佔位) -->
+    <header class="login-hero" aria-label="智序遊品牌主視覺"></header>
+
+    <!-- Main Floating White Auth Card -->
+    <main class="auth-main">
+      <section class="auth-card">
+        <!-- Segmented Switcher: 會員登入 / 立即註冊 -->
+        <div role="tablist" aria-label="登入或註冊切換" class="auth-tabs">
+          <button type="button" role="tab" id="tab-login" aria-selected="true" onclick="switchAuthMode('login')" class="auth-tab">會員登入</button>
+          <button type="button" role="tab" id="tab-register" aria-selected="false" onclick="switchAuthMode('register')" class="auth-tab">立即註冊</button>
+        </div>
+
+        <!-- Form Fields -->
+        <form id="auth-form" class="auth-form">
+          <!-- 姓名欄位 (僅「立即註冊」模式顯示) -->
+          <div id="register-name-field" hidden class="auth-field">
+            <label for="auth-name" class="auth-label">名稱</label>
+            <input id="auth-name" type="text" placeholder="王小明" class="auth-input">
+          </div>
+
+          <!-- 手機號碼欄位 (僅「立即註冊」模式顯示) -->
+          <div id="register-phone-field" hidden class="auth-field">
+            <label for="auth-phone" class="auth-label">手機號碼</label>
+            <input id="auth-phone" type="tel" placeholder="0912-345-678" class="auth-input">
+          </div>
+
+          <label class="auth-field">
+            <span class="auth-label">電子信箱 Email</span>
+            <input id="auth-email" type="email" required value="ming.wang@example.tw" placeholder="請輸入您的電子信箱" class="auth-input">
+          </label>
+
+          <div class="auth-field">
+            <label for="auth-password" class="auth-label">密碼</label>
+            <div class="auth-input-wrap">
+              <input id="auth-password" type="password" required value="SmartQ2027" placeholder="請輸入至少 8 碼密碼" class="auth-input">
+              <button type="button" onclick="togglePassword()" aria-label="顯示或隱藏密碼" class="auth-eye-btn">
+                <span id="eye-icon" class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="forgot-row" class="flex justify-end">
+            <a href="forget_email.html" class="auth-link">忘記密碼？</a>
+          </div>
+
+          <button id="btn-submit-auth" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="auth-btn-primary">
+            <span id="primary-cta-text">登入</span>
+          </button>
+        </form>
+
+        <!-- 信箱未驗證提示與重寄驗證信區塊 (註冊或未驗證登入時顯示) -->
+        <div id="verify-banner" hidden class="rounded-lg bg-tertiary-container/70 border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs text-on-tertiary-container">
+          <p id="verify-banner-text" class="font-body text-body-sm">系統已寄出 Email 驗證信，請至信箱點擊驗證連結後再登入。</p>
+          <div class="flex items-center justify-between pt-1">
+            <button id="btn-resend-verify" type="button" class="font-label text-label-sm text-light-primary hover:underline">重新寄送驗證信</button>
+            <a href="index.html" class="font-label text-label-sm text-light-on-surface hover:underline">先以訪客預覽 →</a>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="auth-divider">或使用快速登入</div>
+
+        <!-- 登入錯誤提示訊息區 (預設隱藏) -->
+        <p id="auth-error" hidden role="alert" class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm font-body text-body-sm text-center"></p>
+
+        <!-- Google OAuth Button -->
+        <button id="btn-google-login" type="button" class="auth-btn-google">
+          <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTYuMTIyNDQgNC45MDkxOFY3LjIzMjg4SDkuNDE3NDRDOS4yNzI3NSA3Ljk4MDE1IDguODM4NTkgOC42MTI5MSA4LjE4NzM4IDkuMDM4MzlMMTAuMTc0NCAxMC41NDkzQzExLjMzMjEgOS41MDIwNyAxMiA3Ljk2Mzg0IDEyIDYuMTM2NTRDMTIgNS43MTExIDExLjk2MTEgNS4zMDE5NCAxMS44ODg3IDQuOTA5MjdMNi4xMjI0NCA0LjkwOTE4WiIgZmlsbD0iIzQyODVGNCIvPgo8cGF0aCBkPSJNMi42OTEyIDcuMTQyMDlMMi4yNDMwNSA3LjQ3ODI2TDAuNjU2NzM4IDguNjg5MjFDMS42NjQxNyAxMC42NDc0IDMuNzI4OTcgMTIuMDAwMiA2LjEyMjMxIDEyLjAwMDJDNy43NzUzMyAxMi4wMDAyIDkuMTYxMjIgMTEuNDY1NiAxMC4xNzQzIDEwLjU0OTJMOC4xODcyNSA5LjAzODI5QzcuNjQxNzkgOS4zOTgyOCA2Ljk0NjA0IDkuNjE2NTMgNi4xMjIzMSA5LjYxNjUzQzQuNTMwNDYgOS42MTY1MyAzLjE3Nzk4IDguNTYzNzggMi42OTM3MSA3LjE0NTU1TDIuNjkxMiA3LjE0MjA5WiIgZmlsbD0iIzM0QTg1MyIvPgo8cGF0aCBkPSJNMC42NTY3MzQgMy4zMTEwNEMwLjIzOTMxIDQuMTE4MjkgMCA1LjAyOTIzIDAgNi4wMDAxNEMwIDYuOTcxMDUgMC4yMzkzMSA3Ljg4MjAxIDAuNjU2NzM0IDguNjg5MjhDMC42NTY3MzQgOC42OTQ2NyAyLjY5MzkgNy4xNDAxMyAyLjY5MzkgNy4xNDAxM0MyLjU3MTQ1IDYuNzgwMTMgMi40OTkwNyA2LjM5ODM0IDIuNDk5MDcgNi4wMDAxQzIuNDk5MDcgNS42MDE4NSAyLjU3MTQ1IDUuMjIwMDEgMi42OTM5IDQuODYwMDJMMC42NTY3MzQgMy4zMTEwNFoiIGZpbGw9IiNGQkJDMDUiLz4KPHBhdGggZD0iTTYuMTIyNDUgMi4zODkxNEM3LjAyNDEgMi4zODkxNCA3LjgyNTYgMi42OTQ1OSA4LjQ2NTY3IDMuMjgzN0wxMC4yMTg5IDEuNTY1NTFDOS4xNTU4MiAwLjU5NDU5NCA3Ljc3NTUyIDAgNi4xMjI0NSAwQzMuNzI5MSAwIDEuNjY0MTcgMS4zNDczIDAuNjU2NzM4IDMuMzEwOThMMi42OTM4NCA0Ljg2MDFDMy4xNzgwNSAzLjQ0MTg4IDQuNTMwNTggMi4zODkxNCA2LjEyMjQ1IDIuMzg5MTRaIiBmaWxsPSIjRUE0MzM1Ii8+Cjwvc3ZnPgo=" alt="Google" class="auth-google-icon">
+          <span id="google-login-label">Google 一鍵登入</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Legal Notice Pill -->
+    <footer class="auth-footer">
+      <p class="auth-legal">登入即表示同意智序遊服務條款與隱私權政策</p>
+    </footer>
+  </div>
+
+  <script>
+    // 切換登入 / 註冊：只更新 aria-selected，樣式由 .auth-tab[aria-selected="true"] 自動套用
+    function switchAuthMode(mode) {
+      var isRegister = mode === 'register';
+      document.getElementById('tab-login').setAttribute('aria-selected', String(!isRegister));
+      document.getElementById('tab-register').setAttribute('aria-selected', String(isRegister));
+      document.getElementById('register-name-field').hidden = !isRegister;
+      document.getElementById('register-phone-field').hidden = !isRegister;
+      document.getElementById('forgot-row').hidden = isRegister;
+      document.getElementById('primary-cta-text').textContent = isRegister ? '註冊並開始使用' : '登入';
+    }
+
+    function togglePassword() {
+      var input = document.getElementById('auth-password');
+      var isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      document.getElementById('eye-icon').textContent = isHidden ? 'visibility_off' : 'visibility';
+    }
+  </script>
+
+  <!-- Firebase 與登入註冊整合模組 -->
+  <script type="module">
+    import { isFirebaseConfigured, getFirebaseServices } from './js/firebase-config.js';
+    import {
+      loginWithEmail,
+      registerWithEmail,
+      resendVerificationEmail,
+      setUser
+    } from './js/store.js';
+    import { applyResponsiveShellStyles } from './js/ui-shell.js';
+
+    applyResponsiveShellStyles();
+
+    const authForm = document.getElementById('auth-form');
+    const googleBtn = document.getElementById('btn-google-login');
+    const googleLabel = document.getElementById('google-login-label');
+    const errorBox = document.getElementById('auth-error');
+    const verifyBanner = document.getElementById('verify-banner');
+    const verifyBannerText = document.getElementById('verify-banner-text');
+    const resendVerifyBtn = document.getElementById('btn-resend-verify');
+    const REDIRECT_TARGET = './index.html';
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.hidden = false;
+    }
+
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.hidden = true;
+    }
+
+    function setLoading(isLoading) {
+      googleBtn.disabled = isLoading;
+      googleLabel.textContent = isLoading ? '登入中...' : 'Google 一鍵登入';
+    }
+
+    // 表單送出：會員登入 / 立即註冊
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      verifyBanner.hidden = true;
+
+      const isRegister = document.getElementById('tab-register').getAttribute('aria-selected') === 'true';
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const phone = document.getElementById('auth-phone').value.trim();
+
+      if (!email || !password || password.length < 8) {
+        showError('請輸入有效 Email 與至少 8 碼密碼');
+        return;
+      }
+
+      try {
+        if (isRegister) {
+          const user = await registerWithEmail(name, email, password, phone);
+          verifyBannerText.textContent = user.isDemo
+            ? '【示範模式】註冊完成！實務環境將寄送驗證信至 ' + email + '，請驗證後登入。'
+            : '註冊成功！已寄送驗證信至 ' + email + '，請點擊信中連結完成驗證。';
+          verifyBanner.hidden = false;
+        } else {
+          const user = await loginWithEmail(email, password);
+          if (!user.emailVerified && !user.isDemo) {
+            verifyBannerText.textContent = '您的 Email 尚未完成驗證，請先至信箱收信或點擊重新寄送驗證信。';
+            verifyBanner.hidden = false;
+            return;
+          }
+          window.location.href = REDIRECT_TARGET;
+        }
+      } catch (err) {
+        showError('驗證失敗：' + (err.message || '請確認帳號密碼或稍後再試'));
+      }
+    });
+
+    // 重新寄送 Email 驗證信
+    resendVerifyBtn.addEventListener('click', async () => {
+      try {
+        const res = await resendVerificationEmail();
+        verifyBannerText.textContent = res.isDemo
+          ? '【示範模式】已模擬重新寄送驗證信！'
+          : '已重新寄送驗證信，請於 15 分鐘內查收。';
+      } catch (err) {
+        showError('重寄失敗：' + (err.message || '請稍後再試'));
+      }
+    });
+
+    // Google 一鍵登入
+    if (isFirebaseConfigured()) {
+      getFirebaseServices().then((sdk) => {
+        if (!sdk) return;
+        const { auth, authMod } = sdk;
+        const provider = new authMod.GoogleAuthProvider();
+
+        authMod.getRedirectResult(auth)
+          .then((result) => {
+            if (result && result.user) {
+              setUser({
+                uid: result.user.uid,
+                displayName: result.user.displayName || '會員',
+                email: result.user.email,
+                emailVerified: result.user.emailVerified,
+                memberSerial: result.user.uid.slice(0, 6).toUpperCase(),
+                provider: 'google',
+                isDemo: false
+              });
+              window.location.href = REDIRECT_TARGET;
+            }
+          })
+          .catch((err) => {
+            showError('Google 登入失敗：' + (err.message || '請稍後再試'));
+          });
+
+        googleBtn.addEventListener('click', async () => {
+          clearError();
+          setLoading(true);
+          try {
+            const result = await authMod.signInWithPopup(auth, provider);
+            setUser({
+              uid: result.user.uid,
+              displayName: result.user.displayName || '會員',
+              email: result.user.email,
+              emailVerified: result.user.emailVerified,
+              memberSerial: result.user.uid.slice(0, 6).toUpperCase(),
+              provider: 'google',
+              isDemo: false
+            });
+            window.location.href = REDIRECT_TARGET;
+          } catch (err) {
+            if (err.code === 'auth/popup-blocked') {
+              await authMod.signInWithRedirect(auth, provider);
+              return;
+            }
+            if (err.code === 'auth/popup-closed-by-user') {
+              showError('已取消 Google 登入');
+            } else {
+              showError('Google 登入失敗：' + (err.message || '請稍後再試'));
+            }
+            setLoading(false);
+          }
+        });
+      });
+    } else {
+      // 尚未填入 firebaseConfig：提供明確標示的示範登入模式
+      googleBtn.addEventListener('click', () => {
+        setUser({
+          uid: 'demo-google-028641',
+          displayName: '王小明 (Demo)',
+          email: 'ming.wang@example.tw',
+          emailVerified: true,
+          memberSerial: '028641',
+          provider: 'demo-google',
+          isDemo: true
+        });
+        window.location.href = REDIRECT_TARGET;
+      });
+    }
+  </script>
+</body>
+</html>
