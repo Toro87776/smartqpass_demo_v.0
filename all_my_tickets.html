@@ -7,6 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <style>
+    .font-mono.text-mono-sm.text-light-on-surface-variant.tabular-nums.shrink-0 {
+      display: none;
+    }
+  </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-light-surface flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
@@ -24,7 +29,7 @@
     <main class="flex-1 flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
       <!-- Segmented Tabs -->
       <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
-        <div role="tablist" aria-label="整理券狀態" class="grid grid-cols-2 rounded-full bg-light-surface-container-high p-gutter-xs">
+        <div role="tablist" aria-label="整理券狀態" class="grid grid-cols-2 rounded-full bg-light-surface-container-high p-[6px]">
           <button role="tab" id="tab-upcoming" aria-selected="true" aria-controls="panel-upcoming" type="button" onclick="switchTicketTab(&#39;upcoming&#39;)" class="rounded-full bg-[#0C5EC8] text-light-on-primary py-gutter-sm px-gutter-lg font-label text-label-lg transition-colors duration-state-change">
             <span data-design-text-token="label-lg">即將入場</span>
           </button>
@@ -43,6 +48,7 @@
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="rounded-full bg-light-secondary text-light-on-secondary px-gutter-md py-gutter-xs font-label text-label-sm shrink-0">N814</span>
                 <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">10:00 取</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">49號前可進場</span>
               </div>
               <h2 class="font-title text-title-lg text-light-on-surface leading-snug">任天堂 Nintendo</h2>
             </div>

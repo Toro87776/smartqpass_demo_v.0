@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="zh-Hant"><head>
+<!DOCTYPE html><html lang="zh-Hant"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>取號確認與領號成功 — 智序遊 SmartQPass</title>
@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/animate.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="smartq-phone-frame min-h-[max(884px,100dvh)] w-full max-w-[440px] mx-auto bg-gradient-to-b from-light-primary to-light-tertiary flex flex-col justify-between px-page-margin pt-safe-top pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
@@ -55,8 +56,10 @@
 
       <!-- State 2: Issued Ticket Success (Toggleable) -->
       <section id="success-card" hidden class="rounded-xl bg-light-surface-container-lowest p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-lg">
-        <div class="w-14 h-14 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
-          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">check_circle</span>
+        <div class="smartq-mascot-stage flex items-center justify-center w-full">
+          <div class="smartq-mascot-entrance">
+            <img src="./images/animate_600x500.png" alt="取號成功角色插圖" width="600" height="500" class="smartq-mascot-img">
+          </div>
         </div>
 
         <div class="flex flex-col gap-gutter-xs">

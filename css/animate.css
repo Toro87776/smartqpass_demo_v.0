@@ -1,0 +1,90 @@
+/* SmartQPass 取號成功角色純 CSS 微動畫（360px–440px 手機版適用） */
+
+.smartq-mascot-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.smartq-mascot-entrance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center bottom;
+}
+
+.smartq-mascot-img {
+  display: block;
+  width: clamp(160px, 48vw, 210px);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: center 75%;
+  will-change: transform;
+}
+
+/* 僅在「取號成功」頁面顯示（掛載）時觸發進場與循環微動畫 */
+#success-card:not([hidden]) .smartq-mascot-entrance {
+  animation: mascot-bounce-in 0.75s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+}
+
+#success-card:not([hidden]) .smartq-mascot-img {
+  animation: mascot-happy-float 5s ease-in-out infinite;
+}
+
+/* 1. 柔和彈跳進場效果（單次） */
+@keyframes mascot-bounce-in {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.84);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.03);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(2px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 2. 開心輕微浮動與左右微幅搖擺（5 秒無縫循環） */
+@keyframes mascot-happy-float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-7px) rotate(2.2deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-7px) rotate(-2.2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #success-card:not([hidden]) .smartq-mascot-entrance,
+  #success-card:not([hidden]) .smartq-mascot-img {
+    animation: none;
+  }
+}
+
+#success-wait-desc {
+  display: none;
+}
+
+.smartq-phone-frame .text-headline-md {
+  font-size: 25px;
+  line-height: 56px;
+}

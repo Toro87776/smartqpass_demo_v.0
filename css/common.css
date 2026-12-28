@@ -138,7 +138,6 @@ body.page-ai-map header {
   }
 
   #app-tabbar {
-    max-width: 358px !important;
     padding-left: 8px !important;
     padding-right: 8px !important;
   }
@@ -355,6 +354,7 @@ body.page-ai-map header {
   }
 
   #app-tabbar {
+    width: 97% !important;
     padding-left: 8px !important;
     padding-right: 8px !important;
   }
@@ -446,4 +446,21 @@ body.page-ai-map header {
   #smartq-landscape-guard .smartq-landscape-dismiss:active {
     background: rgba(255, 255, 255, 0.12);
   }
+}
+
+/* 登入頁輸入框與按鈕固定高度 44px */
+#auth-email,
+#auth-password,
+#btn-submit-auth,
+#btn-google-login {
+  height: 44px;
+}
+
+#btn-submit-auth {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
 }

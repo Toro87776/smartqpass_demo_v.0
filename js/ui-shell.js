@@ -99,21 +99,22 @@ export function renderDemoBanner(containerId) {
   }
 
   const slides = [
-    { bg: 'bg-gradient-to-r from-[#0A5BC6] to-[#3DADFF]', label: '廠商廣告Banner區' },
-    { bg: 'bg-gradient-to-r from-[#7C3AED] to-[#A855F7]', label: '廠商廣告Banner區' },
-    { bg: 'bg-gradient-to-r from-[#0D7A43] to-[#10B981]', label: '廠商廣告Banner區' }
+    { src: './images/banner_1.png', alt: '鳴潮廠商廣告 Banner', href: 'ai_map_svg.html?booth=N602P', label: '鳴潮' },
+    { src: './images/banner_2.png', alt: '光榮廠商廣告 Banner', href: 'ai_map_svg.html?booth=M1111', label: '光榮' },
+    { src: './images/banner_3.png', alt: '絕區零廠商廣告 Banner', href: 'ai_map_svg.html?booth=L1108', label: '絕區零' },
+    { src: './images/banner_4.png', alt: '傑仕登廠商廣告 Banner', href: 'ai_map_svg.html?booth=L517', label: '傑仕登' }
   ];
   const trackSlides = [...slides, slides[0]];
 
   el.innerHTML = `
-    <div class="relative h-full overflow-hidden rounded-xl border border-outline-variant shadow-sm" role="region" aria-label="廠商廣告Banner區">
+    <div class="relative h-full overflow-hidden rounded-xl border border-outline-variant shadow-sm bg-light-surface-container-lowest" role="region" aria-label="廠商廣告Banner區">
       <div data-banner-track class="flex h-full transition-transform duration-500 ease-out">
         ${trackSlides
           .map(
             (slide, idx) => `
-          <div class="w-full h-full shrink-0 ${slide.bg} text-white px-gutter-lg flex items-center justify-center" data-banner-slide="${idx}">
-            <span class="font-title text-title-md tracking-wide">${slide.label}</span>
-          </div>
+          <a href="${slide.href}" aria-label="前往${slide.label}攤位地圖" class="w-full h-full shrink-0 flex items-center justify-center overflow-hidden cursor-pointer" data-banner-slide="${idx}">
+            <img src="${slide.src}" alt="${slide.alt}" class="w-full h-full object-cover select-none" draggable="false" />
+          </a>
         `
           )
           .join('')}
