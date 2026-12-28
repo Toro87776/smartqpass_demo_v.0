@@ -276,7 +276,7 @@ body.page-ai-map #map-zoom-container::-webkit-scrollbar-thumb {
   inset: 0 0 auto 0;
   width: 100%;
   aspect-ratio: 941 / 1671;
-  background-image: url('../images/cover.bg.svg');
+  background-image: url('../images/cover.bg.svg?v=2');
   background-repeat: no-repeat;
   background-position: top left;
   background-size: cover;
